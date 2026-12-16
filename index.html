@@ -70,6 +70,8 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .recs dl{margin:8px 0 4px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
 .recs dt{color:var(--mute)} .recs dd{margin:0}
 .netbar{color:var(--gold);margin:0 0 8px;min-height:0}
+.hint{margin:10px 0 0;color:var(--chalk);font-size:15px}
+#netMsg,#loadMsg{color:var(--gold)}
 .seg{display:grid;gap:8px}
 .seg.six{grid-template-columns:repeat(3,minmax(0,1fr))} .seg.six button{font-size:18px}
 .pool{display:flex;flex-direction:column;gap:4px;margin-top:12px;font:600 15px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
@@ -115,11 +117,12 @@ details.about p{margin:8px 0;max-width:68ch}
         </div>
         <div id="onlineBox" hidden>
           <div class="seg two" id="segRole" style="margin-top:12px">
-            <button type="button" data-v="host" aria-pressed="true">Start a game<small>you get a code to share</small></button>
-            <button type="button" data-v="join" aria-pressed="false">Join a game<small>type the other player's code</small></button>
+            <button type="button" data-v="host" aria-pressed="true">New game<small>I will share a code</small></button>
+            <button type="button" data-v="join" aria-pressed="false">Join a game<small>I have a code</small></button>
           </div>
           <label class="pool" for="codeIn" id="codeWrap" hidden><span>Game code</span>
             <input id="codeIn" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+          <p class="hint" id="roleHint"></p>
         </div>
         <p class="loadmsg" id="netMsg" role="status"></p>
       </div>
@@ -153,7 +156,7 @@ details.about p{margin:8px 0;max-width:68ch}
       <div class="card">
         <h2>How it works</h2>
         <ol class="steps">
-          <li><span>Take turns on one device, or choose Two devices and share a game code. On your turn, <b>spin</b> for a random team. You each get your own spins.</span></li>
+          <li><span>Take turns on one device, or choose Two devices: one player starts a new game and shares its code, the other joins with it. On your turn, <b>spin</b> for a random team. You each get your own spins.</span></li>
           <li><span><b>Draft one player</b> from that team into an open spot in your lineup. Once a player is taken, nobody else can have him.</span></li>
           <li><span>Each of you gets <b>one re-spin</b> per game if you hate the team you landed on.</span></li>
           <li><span>When both lineups are full, the app <b>plays the game</b> from the players' real stats and shows the scoreboard, big plays and box score.</span></li>
@@ -230,7 +233,7 @@ details.about p{margin:8px 0;max-width:68ch}
 <section id="lobby" hidden>
   <div class="stage">
     <h2>Waiting for the other player</h2>
-    <p class="sub">On the other device, open Roster Roulette, choose Two devices, then Join a game, and type this code.</p>
+    <p class="sub">On the other device, open Roster Roulette, choose Two devices, then Join a game, type this code, and tap Join the game.</p>
     <p class="code" id="lobbyCode"></p>
     <p class="sub" id="lobbyInfo"></p>
     <button class="btn small" id="lobbyCancel" type="button">Cancel</button>
@@ -385,6 +388,8 @@ function syncSetup(){
   $("#onlineBox").hidden=!on;$("#pf2").hidden=on;$("#namesGrid").classList.toggle("one",on);$("#lab1").textContent=on?"You":"Drafts first";
   $("#codeWrap").hidden=!join;$("#cardLeague").hidden=join;$("#cardPool").hidden=join;
   $("#startBtn").textContent=!on?"Start the draft":(join?"Join the game":"Create the game");
+  const web=/github\.io$|^localhost$|^127\./.test(location.hostname);
+  $("#roleHint").textContent=!on?"":(!web?"Two-device play only works on the website, elewis87.github.io/roster-roulette. This copy inside Claude can only do one device.":(join?"Type the code from the other screen, then tap Join the game below.":"Next: pick the league and player pool below, then tap Create the game. You will get a code for the other player."));
   $("#hard").checked=!!S.hard;fillPick(1);fillPick(2);
   showRecord();
 }
@@ -491,7 +496,7 @@ function netErr(e){
   if(/import|module|Failed to fetch|Load failed|network|unavailable|offline/i.test(c))return "Could not reach the game server. Two-device play needs the internet and the website version of the game.";
   return "Could not connect. Check the internet and try again.";
 }
-function setNet(m){$("#netMsg").textContent=m||"";$("#netBar").textContent=m||"";}
+function setNet(m){$("#netMsg").textContent=m||"";$("#netBar").textContent=m||"";if(DB)$("#loadMsg").textContent=m||"";}
 function pushGame(extra){
   if(!NET)return;NET.seq++;
   NET.api.update(NET.code,Object.assign({g:JSON.stringify(strip(G)),seq:NET.seq},extra||{})).then(()=>setNet(""),e=>setNet(netErr(e)));
@@ -907,6 +912,8 @@ function skipToEnd(){
 seg("#segLeague","league");seg("#segMode","mode");
 $("#poolSel").addEventListener("change",()=>{S.pool=$("#poolSel").value;saveSettings();});
 seg("#segPlay","play");seg("#segRole","role");
+$("#segRole").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.v==="join")$("#codeIn").focus();else $("#startBtn").scrollIntoView({block:"center",behavior:"smooth"});});
 for(const i of [1,2]){
   $("#pick"+i).addEventListener("change",()=>{const sel=$("#pick"+i),inp=$("#name"+i);if(sel.value==="__new"){inp.hidden=false;inp.value="";inp.focus();}else{inp.hidden=true;inp.value=sel.value;}readNames();saveSettings();showRecord();});
   $("#name"+i).addEventListener("change",()=>{readNames();saveSettings();showRecord();});
