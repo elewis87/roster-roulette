@@ -70,6 +70,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .recs dl{margin:8px 0 4px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
 .recs dt{color:var(--mute)} .recs dd{margin:0}
 .netbar{color:var(--gold);margin:0 0 8px;min-height:0}
+.lastpick{margin:0 0 12px;padding:8px 10px;border-radius:8px;background:var(--panel2);font-size:15px}
 .hint{margin:10px 0 0;color:var(--chalk);font-size:15px}
 #netMsg,#loadMsg{color:var(--gold)}
 .seg{display:grid;gap:8px}
@@ -478,7 +479,8 @@ async function fbApi(){
   const [a,au,fs]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-auth.js"),import(base+"firebase-firestore.js")]);
   const app=a.initializeApp(FB_CFG,"roster-roulette");const auth=au.getAuth(app);   // its own app name keeps this sign-in apart from Mathlete's
   await auth.authStateReady();if(!auth.currentUser)await au.signInAnonymously(auth);
-  const db=fs.getFirestore(app);const ref=c=>fs.doc(db,"rr_games",c);
+  const db=fs.initializeFirestore(app,{experimentalForceLongPolling:true});   // plain request-and-answer updates: steadier than a held-open stream on tablets and filtered networks
+  const ref=c=>fs.doc(db,"rr_games",c);
   FBAPI={uid:auth.currentUser.uid,
     get:async c=>{const sn=await fs.getDoc(ref(c));return sn.exists()?sn.data():null;},
     create:(c,d)=>fs.setDoc(ref(c),Object.assign({t:fs.serverTimestamp()},d)),
@@ -509,7 +511,15 @@ function applyRemote(d){
   if(d.seq>NET.seq){
     NET.seq=d.seq;const g=JSON.parse(d.g);g.online=true;g.sel=null;
     const watching=G&&(G.phase==="sim"||G.phase==="final")&&!$("#game").hidden;
-    if(!(watching&&g.draftN===G.draftN)){clearTimers();G=g;if(G.phase==="lobby")showLobby();else{show("draft");renderDraft();}}
+    if(!(watching&&g.draftN===G.draftN)){
+      clearTimers();G=g;
+      if(G.phase==="lobby")showLobby();
+      else{
+        if(G.spin&&G.spin.rolling&&mine()){const tm=G.spin.to;G.spin={team:tm};if(!G.used[G.turn].includes(tm))G.used[G.turn].push(tm);pushGame();}
+        show("draft");renderDraft();
+        if(G.spin&&G.spin.rolling)runReel(G.spin.to,null);
+      }
+    }
   }
   if(d.res&&d.sid&&d.sid!==NET.sid){NET.sid=d.sid;startReveal(JSON.parse(d.res));}
 }
@@ -567,6 +577,15 @@ function badge(lg,ab){
   const lum=(0.299*r+0.587*g+0.114*b)/255;
   return `<span class="badge" style="background:${esc(c)};color:${lum>0.6?"#111":"#fff"};font-size:${ab.length>4?14:ab.length>3?17:22}px">${esc(ab)}</span>`;
 }
+function runReel(team,done){
+  const names=poolTeams(G.league,G.pool);let n=0;
+  const tick=()=>{
+    const el=$("#reelName"),bd=$("#reelBadge");if(!el)return;
+    const a=n>=15?team:names[rnd(names.length)];el.textContent=TEAMS[G.league][a][0];bd.innerHTML=badge(G.league,a);
+    n++;if(n<16)timers.push(setTimeout(tick,60+n*7));else if(done)done();
+  };
+  tick();
+}
 function spin(isRespin){
   if(!mine())return;
   const t=G.turn;const team=pickTeam(t);
@@ -575,14 +594,9 @@ function spin(isRespin){
   const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const land=()=>{G.spin={team};if(!G.used[t].includes(team))G.used[t].push(team);saveGame();renderDraft();};
   if(reduce){land();return;}
-  G.spin={rolling:true};renderStage();
-  const names=poolTeams(G.league,G.pool);let n=0;
-  const tick=()=>{
-    const el=$("#reelName"),bd=$("#reelBadge");if(!el)return;
-    const a=names[rnd(names.length)];el.textContent=TEAMS[G.league][a][0];bd.innerHTML=badge(G.league,a);
-    n++;if(n<16)timers.push(setTimeout(tick,60+n*7));else land();
-  };
-  tick();
+  G.spin={rolling:true,to:team};
+  if(G.online)pushGame();                 // the other screen watches the same spin
+  renderStage();runReel(team,land);
 }
 function renderBar(){
   const n=LG[G.league].slots.length;const cnt=t=>G.picks[t].filter(Boolean).length;
@@ -607,17 +621,19 @@ function renderRosters(){
 function renderStage(){
   const st=$("#stage");const t=G.turn;const lg=LG[G.league];
   if(G.phase==="ready"){
-    st.innerHTML=`<div class="stage"><h2>Lineups are set</h2><p class="sub">${G.hard?"Ratings are showing now. ":""}${G.online?"Either of you can press the button.":"Hand the screen to whoever wants to press the button."}</p><button class="btn go big" id="playBtn" type="button">${esc(lg.go)}</button></div>`;
+    st.innerHTML=`<div class="stage"><h2>Lineups are set</h2>${G.last?`<p class="lastpick">${esc(G.names[G.last.t])} spun the <b>${esc(TEAMS[G.league][G.last.team]?TEAMS[G.league][G.last.team][0]:G.last.team)}</b> and drafted <b>${esc(G.last.n)}</b> at ${esc(G.last.slot)}.</p>`:""}<p class="sub">${G.hard?"Ratings are showing now. ":""}${G.online?"Either of you can press the button.":"Hand the screen to whoever wants to press the button."}</p><button class="btn go big" id="playBtn" type="button">${esc(lg.go)}</button></div>`;
     $("#playBtn").onclick=playGame;return;
   }
+  const lp=G.last;
+  const lastHtml=lp?`<p class="lastpick">${esc(G.names[lp.t])} spun the <b>${esc(TEAMS[G.league][lp.team]?TEAMS[G.league][lp.team][0]:lp.team)}</b> and drafted <b>${esc(lp.n)}</b> at ${esc(lp.slot)}.</p>`:"";
   const need=openSlots(t);const uniq=[...new Set(need.map(s=>s.label))];
   const needHtml=`<ul class="need" aria-label="Open spots">${uniq.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`;
   const me=mine();
   if(!G.spin&&!me){
-    st.innerHTML=`<div class="stage t${t}"><h2>${esc(G.names[t])}'s turn</h2><p class="sub">Waiting for ${esc(G.names[t])} to spin.</p>${needHtml}</div>`;return;
+    st.innerHTML=`<div class="stage t${t}">${lastHtml}<h2>${esc(G.names[t])}'s turn</h2><p class="sub">Waiting for ${esc(G.names[t])} to spin. You will see the team here.</p>${needHtml}</div>`;return;
   }
   if(!G.spin){
-    st.innerHTML=`<div class="stage t${t}"><h2>${esc(G.names[t])}, you're up</h2><p class="sub">Spin for a team, then draft one player into an open spot.</p>${needHtml}<button class="btn go big" id="spinBtn" type="button">Spin</button></div>`;
+    st.innerHTML=`<div class="stage t${t}">${lastHtml}<h2>${esc(G.names[t])}, you're up</h2><p class="sub">Spin for a team, then draft one player into an open spot.</p>${needHtml}<button class="btn go big" id="spinBtn" type="button">Spin</button></div>`;
     $("#spinBtn").onclick=()=>spin(false);return;
   }
   if(G.spin.rolling){
@@ -643,7 +659,7 @@ function renderStage(){
     confirm=`<div class="confirm"><p>Draft ${esc(selP.p.n)}${labels.length>1?" at":""}</p>${labels.map(l=>`<button type="button" class="btn go small" data-slot="${esc(l)}">${labels.length>1?esc(l):"Draft at "+esc(l)}</button>`).join("")}</div>`;
   }
   const canRe=G.respins[t]>0;
-  st.innerHTML=`<div class="stage t${t}"><div class="reel">${badge(G.league,team)}<div class="tn">${esc(TEAMS[G.league][team][0])}<small>${me?esc(G.names[t])+", pick one player":esc(G.names[t])+" is picking a player"}${G.mode==="a"?(LG[G.league].college?" from the program's best "+allTimeLabel(G.league).toLowerCase():" from the franchise's all-time list"):""}${poolTeams(G.league,G.pool).includes(team)?"":" (nobody left in "+esc(poolLabel(G.pool))+" fits your open spots, so this spin came from the whole league)"}</small></div></div>
+  st.innerHTML=`<div class="stage t${t}"><div class="reel">${badge(G.league,team)}<div class="tn">${esc(TEAMS[G.league][team][0])}<small>${me?esc(G.names[t])+", pick one player":esc(G.names[t])+" spun this team and is picking a player"}${G.mode==="a"?(LG[G.league].college?" from the program's best "+allTimeLabel(G.league).toLowerCase():" from the franchise's all-time list"):""}${poolTeams(G.league,G.pool).includes(team)?"":" (nobody left in "+esc(poolLabel(G.pool))+" fits your open spots, so this spin came from the whole league)"}</small></div></div>
     ${needHtml}<ul class="plist">${rows}</ul>${confirm}
     <div class="stagebtns"><button class="btn small" id="respinBtn" type="button" ${canRe&&me?"":"disabled"} ${me?"":"hidden"}>${canRe?"Use my re-spin":"Re-spin used"}</button></div></div>`;
   st.querySelector(".plist").onclick=e=>{const b=e.target.closest(".prow");if(!b||b.disabled)return;G.sel=kOf(list[+b.dataset.i].p);renderStage();const c=st.querySelector(".confirm");if(c&&c.scrollIntoView)c.scrollIntoView({block:"nearest"});};
@@ -654,7 +670,7 @@ function renderStage(){
 function draft(p,label){
   if(!mine())return;
   const t=G.turn;const slot=openSlots(t).find(s=>s.label===label&&fits(p,s));if(!slot)return;
-  G.picks[t][slot.i]=p;G.spin=null;G.sel=null;
+  G.picks[t][slot.i]=p;G.last={t,n:p.n,team:p.t,slot:label};G.spin=null;G.sel=null;
   const full=x=>G.picks[x].every(Boolean);
   if(full(0)&&full(1))G.phase="ready";
   else{G.turn=1-t;if(full(G.turn))G.turn=t;}
