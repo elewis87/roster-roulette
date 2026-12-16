@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Roster Roulette</title>
-<meta name="claude:search" content="Roster Roulette is a two-player pass-and-play sports draft game for phone and tablet. Each player spins for a random MLB, NFL or NBA team, drafts one player from it to fill a lineup position, and when both lineups are full the app simulates a game from real stats with a scoreboard, play feed and box score. Dark night-game scoreboard look. Also called a team spin draft game, random team roster builder, or 1v1 lineup challenge.">
+<meta name="claude:search" content="Roster Roulette is a two-player pass-and-play sports draft game for phone and tablet. Each player spins for a random MLB, NFL, NBA or NCAA football or basketball team, drafts one player from it to fill a lineup position, and when both lineups are full the app simulates a game from real stats with a scoreboard, play feed and box score. Dark night-game scoreboard look. Also called a team spin draft game, random team roster builder, or 1v1 lineup challenge.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -60,7 +60,9 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .names .l1{color:var(--p1)} .names .l2{color:var(--p2)}
 .names input{min-width:0;width:100%;min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--ink);padding:8px 12px;font:600 18px var(--body);color:var(--chalk)}
 .seg{display:grid;gap:8px}
-.seg.four{grid-template-columns:repeat(4,minmax(0,1fr))} .seg.four button{font-size:20px} .seg.two{grid-template-columns:1fr 1fr}
+.seg.six{grid-template-columns:repeat(3,minmax(0,1fr))} .seg.six button{font-size:18px}
+.pool{display:flex;flex-direction:column;gap:4px;margin-top:12px;font:600 15px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.pool select{min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--ink);color:var(--chalk);padding:8px 12px;font:600 17px var(--body);text-transform:none;letter-spacing:0;width:100%} .seg.two{grid-template-columns:1fr 1fr}
 .seg button{min-width:0;min-height:56px;border-radius:10px;border:2px solid var(--line);background:var(--ink);font:700 22px/1.05 var(--display);letter-spacing:.03em;text-transform:uppercase;padding:6px 4px}
 .seg button small{display:block;font:500 12px var(--body);text-transform:none;letter-spacing:0;color:var(--mute);margin-top:3px}
 .seg button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#1a1300}
@@ -95,18 +97,23 @@ details.about p{margin:8px 0;max-width:68ch}
       </div>
       <div class="card">
         <h2>League</h2>
-        <div class="seg four" id="segLeague">
+        <div class="seg six" id="segLeague">
           <button type="button" data-v="mlb" aria-pressed="false">MLB<small>11 spots</small></button>
           <button type="button" data-v="nfl" aria-pressed="false">NFL<small>8 spots</small></button>
           <button type="button" data-v="nba" aria-pressed="true">NBA<small>6 spots</small></button>
+          <button type="button" data-v="cfb" aria-pressed="false">NCAA FB<small>8 spots</small></button>
+          <button type="button" data-v="cbb" aria-pressed="false">NCAA BB<small>6 spots</small></button>
           <button type="button" data-v="any" aria-pressed="false">Surprise<small>random</small></button>
         </div>
+        <label class="pool" for="poolSel" id="poolWrap"><span>Teams in play</span>
+          <select id="poolSel"><option value="all">All teams</option></select>
+        </label>
       </div>
       <div class="card">
         <h2>Player pool</h2>
         <div class="seg two" id="segMode">
           <button type="button" data-v="c" aria-pressed="true">Today's rosters<small>this season's players and stats</small></button>
-          <button type="button" data-v="a" aria-pressed="false">All-time greats<small>each franchise's best ever</small></button>
+          <button type="button" data-v="a" aria-pressed="false">All-time greats<small id="allSub">each franchise's best ever</small></button>
         </div>
         <label class="check" for="hard" style="margin-top:12px"><input type="checkbox" id="hard"><span><b>Hard mode.</b> Hide stats and ratings until the lineups are full, so you draft from what you know.</span></label>
       </div>
@@ -135,8 +142,9 @@ details.about p{margin:8px 0;max-width:68ch}
     <p><b>Today's rosters</b> use rosters as of December 14, 2026. Each rating blends the player's last three seasons, with the newest season counting most and seasons with more playing time counting more, so one injured or lucky year does not decide it. The stat line shows this season (2026 MLB, 2026 NFL through Week 14, 2026-27 NBA). A player who missed this season shows his last full line with the year next to it.</p>
     <p><b>All-time greats</b> are each franchise's leaders while playing for that franchise, including its earlier cities. Their ratings weigh how good they were and how long they did it there. MLB covers 1901 to 2025, NBA covers 1947 to today plus ABA years for the Pacers, Nets, Nuggets and Spurs, and NFL is complete from 1970 with a partial record before that.</p>
     <p>Ratings run from 50 to 99 and are adjusted for era. About 20 pre-1970 NFL offensive stars were entered by hand from memory, and NFL defenders from before 1999 are rated on career value and honors because tackles and sacks were not tracked for much of that time. Treat those as close, not official.</p>
+    <p><b>NCAA football</b> has the Power 4 conferences plus Notre Dame, and <b>NCAA basketball</b> has the Power 4, the Big East and Gonzaga. College stats only go back to the 2004 football season and the 2004-05 basketball season, so the all-time option means the best since then, with no earlier legends. College ratings compare players with others at the same position in this game, and stats put up at a school outside this game count for a little less. College defenders from before 2023 are rated by where they went in the NFL draft, because college defensive box scores are incomplete before then.</p>
     <p>The game result is a simulation with luck in it, so the better lineup wins more often, not every time.</p>
-    <p>Data: SportsDataverse (sportsdataverse.org), CC BY 4.0; nflverse; the Lahman Baseball Database; Basketball-Reference and Pro-Football-Reference derived public datasets. Not affiliated with MLB, the NFL or the NBA.</p>
+    <p>Data: SportsDataverse (sportsdataverse.org), CC BY 4.0; nflverse; the Lahman Baseball Database; Basketball-Reference and Pro-Football-Reference derived public datasets. Not affiliated with MLB, the NFL, the NBA or the NCAA.</p>
   </details>
 </section>
 
@@ -255,12 +263,18 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 </div>
 <script>
 "use strict";
-const TEAMS={"nba":{"IND":["Indiana Pacers","#0c2340"],"LAC":["LA Clippers","#12173f"],"LAL":["Los Angeles Lakers","#552583"],"MIN":["Minnesota Timberwolves","#266092"],"NYK":["New York Knicks","#1d428a"],"ORL":["Orlando Magic","#0150b5"],"BOS":["Boston Celtics","#008348"],"POR":["Portland Trail Blazers","#e03a3e"],"OKC":["Oklahoma City Thunder","#007ac1"],"UTA":["Utah Jazz","#4e008e"],"MEM":["Memphis Grizzlies","#5d76a9"],"NOP":["New Orleans Pelicans","#0a2240"],"CHA":["Charlotte Hornets","#008ca8"],"CLE":["Cleveland Cavaliers","#860038"],"DAL":["Dallas Mavericks","#0064b1"],"DEN":["Denver Nuggets","#0e2240"],"ATL":["Atlanta Hawks","#c8102e"],"HOU":["Houston Rockets","#ce0e2d"],"MIA":["Miami Heat","#98002e"],"MIL":["Milwaukee Bucks","#00471b"],"BKN":["Brooklyn Nets","#000000"],"PHI":["Philadelphia 76ers","#1d428a"],"PHX":["Phoenix Suns","#29127a"],"SAC":["Sacramento Kings","#5a2d81"],"SAS":["San Antonio Spurs","#000000"],"WAS":["Washington Wizards","#e31837"],"TOR":["Toronto Raptors","#d91244"],"CHI":["Chicago Bulls","#ce1141"],"DET":["Detroit Pistons","#1d428a"],"GSW":["Golden State Warriors","#fdb927"]},"nfl":{"ARI":["Arizona Cardinals","#97233F"],"ATL":["Atlanta Falcons","#A71930"],"BAL":["Baltimore Ravens","#241773"],"BUF":["Buffalo Bills","#00338D"],"CAR":["Carolina Panthers","#0085CA"],"CHI":["Chicago Bears","#0B162A"],"CIN":["Cincinnati Bengals","#FB4F14"],"CLE":["Cleveland Browns","#FF3C00"],"DAL":["Dallas Cowboys","#002244"],"DEN":["Denver Broncos","#002244"],"DET":["Detroit Lions","#0076B6"],"GB":["Green Bay Packers","#203731"],"HOU":["Houston Texans","#03202F"],"IND":["Indianapolis Colts","#002C5F"],"JAX":["Jacksonville Jaguars","#006778"],"KC":["Kansas City Chiefs","#E31837"],"LA":["Los Angeles Rams","#003594"],"LAC":["Los Angeles Chargers","#007BC7"],"LV":["Las Vegas Raiders","#000000"],"MIA":["Miami Dolphins","#008E97"],"MIN":["Minnesota Vikings","#4F2683"],"NE":["New England Patriots","#002244"],"NO":["New Orleans Saints","#D3BC8D"],"NYG":["New York Giants","#0B2265"],"NYJ":["New York Jets","#003F2D"],"PHI":["Philadelphia Eagles","#004C54"],"PIT":["Pittsburgh Steelers","#000000"],"SEA":["Seattle Seahawks","#002244"],"SF":["San Francisco 49ers","#AA0000"],"TB":["Tampa Bay Buccaneers","#A71930"],"TEN":["Tennessee Titans","#4495D2"],"WAS":["Washington Commanders","#5A1414"]},"mlb":{"ARI":["Arizona Diamondbacks","#A71930"],"ATH":["Athletics","#003831"],"ATL":["Atlanta Braves","#CE1141"],"BAL":["Baltimore Orioles","#DF4601"],"BOS":["Boston Red Sox","#BD3039"],"CHC":["Chicago Cubs","#0E3386"],"CWS":["Chicago White Sox","#27251F"],"CIN":["Cincinnati Reds","#C6011F"],"CLE":["Cleveland Guardians","#00385D"],"COL":["Colorado Rockies","#333366"],"DET":["Detroit Tigers","#0C2340"],"HOU":["Houston Astros","#002D62"],"KC":["Kansas City Royals","#004687"],"LAA":["Los Angeles Angels","#BA0021"],"LAD":["Los Angeles Dodgers","#005A9C"],"MIA":["Miami Marlins","#00A3E0"],"MIL":["Milwaukee Brewers","#12284B"],"MIN":["Minnesota Twins","#002B5C"],"NYM":["New York Mets","#002D72"],"NYY":["New York Yankees","#0C2340"],"PHI":["Philadelphia Phillies","#E81828"],"PIT":["Pittsburgh Pirates","#FDB827"],"SD":["San Diego Padres","#2F241D"],"SEA":["Seattle Mariners","#005C5C"],"SF":["San Francisco Giants","#FD5A1E"],"STL":["St. Louis Cardinals","#C41E3A"],"TB":["Tampa Bay Rays","#092C5C"],"TEX":["Texas Rangers","#003278"],"TOR":["Toronto Blue Jays","#134A8E"],"WSH":["Washington Nationals","#AB0003"]}};
+const TEAMS={"nba":{"ATL":["Atlanta Hawks","#c8102e","Eastern","Southeast Division"],"HOU":["Houston Rockets","#ce0e2d","Western","Southwest Division"],"MIA":["Miami Heat","#98002e","Eastern","Southeast Division"],"MIL":["Milwaukee Bucks","#00471b","Eastern","Central Division"],"BKN":["Brooklyn Nets","#000000","Eastern","Atlantic Division"],"PHI":["Philadelphia 76ers","#1d428a","Eastern","Atlantic Division"],"PHX":["Phoenix Suns","#29127a","Western","Pacific Division"],"SAC":["Sacramento Kings","#5a2d81","Western","Pacific Division"],"SAS":["San Antonio Spurs","#000000","Western","Southwest Division"],"WAS":["Washington Wizards","#e31837","Eastern","Southeast Division"],"TOR":["Toronto Raptors","#d91244","Eastern","Atlantic Division"],"CHI":["Chicago Bulls","#ce1141","Eastern","Central Division"],"DET":["Detroit Pistons","#1d428a","Eastern","Central Division"],"GSW":["Golden State Warriors","#fdb927","Western","Pacific Division"],"IND":["Indiana Pacers","#0c2340","Eastern","Central Division"],"LAC":["LA Clippers","#12173f","Western","Pacific Division"],"LAL":["Los Angeles Lakers","#552583","Western","Pacific Division"],"MIN":["Minnesota Timberwolves","#266092","Western","Northwest Division"],"NYK":["New York Knicks","#1d428a","Eastern","Atlantic Division"],"ORL":["Orlando Magic","#0150b5","Eastern","Southeast Division"],"BOS":["Boston Celtics","#008348","Eastern","Atlantic Division"],"POR":["Portland Trail Blazers","#e03a3e","Western","Northwest Division"],"OKC":["Oklahoma City Thunder","#007ac1","Western","Northwest Division"],"UTA":["Utah Jazz","#4e008e","Western","Northwest Division"],"MEM":["Memphis Grizzlies","#5d76a9","Western","Southwest Division"],"NOP":["New Orleans Pelicans","#0a2240","Western","Southwest Division"],"CHA":["Charlotte Hornets","#008ca8","Eastern","Southeast Division"],"CLE":["Cleveland Cavaliers","#860038","Eastern","Central Division"],"DAL":["Dallas Mavericks","#0064b1","Western","Southwest Division"],"DEN":["Denver Nuggets","#0e2240","Western","Northwest Division"]},"nfl":{"ARI":["Arizona Cardinals","#97233F","NFC","NFC West"],"ATL":["Atlanta Falcons","#A71930","NFC","NFC South"],"BAL":["Baltimore Ravens","#241773","AFC","AFC North"],"BUF":["Buffalo Bills","#00338D","AFC","AFC East"],"CAR":["Carolina Panthers","#0085CA","NFC","NFC South"],"CHI":["Chicago Bears","#0B162A","NFC","NFC North"],"CIN":["Cincinnati Bengals","#FB4F14","AFC","AFC North"],"CLE":["Cleveland Browns","#FF3C00","AFC","AFC North"],"DAL":["Dallas Cowboys","#002244","NFC","NFC East"],"DEN":["Denver Broncos","#002244","AFC","AFC West"],"DET":["Detroit Lions","#0076B6","NFC","NFC North"],"GB":["Green Bay Packers","#203731","NFC","NFC North"],"HOU":["Houston Texans","#03202F","AFC","AFC South"],"IND":["Indianapolis Colts","#002C5F","AFC","AFC South"],"JAX":["Jacksonville Jaguars","#006778","AFC","AFC South"],"KC":["Kansas City Chiefs","#E31837","AFC","AFC West"],"LA":["Los Angeles Rams","#003594","NFC","NFC West"],"LAC":["Los Angeles Chargers","#007BC7","AFC","AFC West"],"LV":["Las Vegas Raiders","#000000","AFC","AFC West"],"MIA":["Miami Dolphins","#008E97","AFC","AFC East"],"MIN":["Minnesota Vikings","#4F2683","NFC","NFC North"],"NE":["New England Patriots","#002244","AFC","AFC East"],"NO":["New Orleans Saints","#D3BC8D","NFC","NFC South"],"NYG":["New York Giants","#0B2265","NFC","NFC East"],"NYJ":["New York Jets","#003F2D","AFC","AFC East"],"PHI":["Philadelphia Eagles","#004C54","NFC","NFC East"],"PIT":["Pittsburgh Steelers","#000000","AFC","AFC North"],"SEA":["Seattle Seahawks","#002244","NFC","NFC West"],"SF":["San Francisco 49ers","#AA0000","NFC","NFC West"],"TB":["Tampa Bay Buccaneers","#A71930","NFC","NFC South"],"TEN":["Tennessee Titans","#4495D2","AFC","AFC South"],"WAS":["Washington Commanders","#5A1414","NFC","NFC East"]},"mlb":{"ARI":["Arizona Diamondbacks","#A71930","NL","NL West"],"ATH":["Athletics","#003831","AL","AL West"],"ATL":["Atlanta Braves","#CE1141","NL","NL East"],"BAL":["Baltimore Orioles","#DF4601","AL","AL East"],"BOS":["Boston Red Sox","#BD3039","AL","AL East"],"CHC":["Chicago Cubs","#0E3386","NL","NL Central"],"CWS":["Chicago White Sox","#27251F","AL","AL Central"],"CIN":["Cincinnati Reds","#C6011F","NL","NL Central"],"CLE":["Cleveland Guardians","#00385D","AL","AL Central"],"COL":["Colorado Rockies","#333366","NL","NL West"],"DET":["Detroit Tigers","#0C2340","AL","AL Central"],"HOU":["Houston Astros","#002D62","AL","AL West"],"KC":["Kansas City Royals","#004687","AL","AL Central"],"LAA":["Los Angeles Angels","#BA0021","AL","AL West"],"LAD":["Los Angeles Dodgers","#005A9C","NL","NL West"],"MIA":["Miami Marlins","#00A3E0","NL","NL East"],"MIL":["Milwaukee Brewers","#12284B","NL","NL Central"],"MIN":["Minnesota Twins","#002B5C","AL","AL Central"],"NYM":["New York Mets","#002D72","NL","NL East"],"NYY":["New York Yankees","#0C2340","AL","AL East"],"PHI":["Philadelphia Phillies","#E81828","NL","NL East"],"PIT":["Pittsburgh Pirates","#FDB827","NL","NL Central"],"SD":["San Diego Padres","#2F241D","NL","NL West"],"SEA":["Seattle Mariners","#005C5C","AL","AL West"],"SF":["San Francisco Giants","#FD5A1E","NL","NL West"],"STL":["St. Louis Cardinals","#C41E3A","NL","NL Central"],"TB":["Tampa Bay Rays","#092C5C","AL","AL East"],"TEX":["Texas Rangers","#003278","AL","AL West"],"TOR":["Toronto Blue Jays","#134A8E","AL","AL East"],"WSH":["Washington Nationals","#AB0003","NL","NL East"]},"cfb":{"AUB":["Auburn Tigers","#002b5c","SEC",""],"ARK":["Arkansas Razorbacks","#a32136","SEC",""],"ASU":["Arizona State Sun Devils","#ffc627","Big 12",""],"ARIZ":["Arizona Wildcats","#cc0033","Big 12",""],"STAN":["Stanford Cardinal","#8c1515","ACC",""],"CAL":["California Golden Bears","#041e42","ACC",""],"UCLA":["UCLA Bruins","#2774ae","Big Ten",""],"USC":["USC Trojans","#9d2235","Big Ten",""],"COLO":["Colorado Buffaloes","#cfb87c","Big 12",""],"FSU":["Florida State Seminoles","#782f40","ACC",""],"FLA":["Florida Gators","#0021a5","SEC",""],"GT":["Georgia Tech Yellow Jackets","#b3a369","ACC",""],"UGA":["Georgia Bulldogs","#ba0c2f","SEC",""],"ISU":["Iowa State Cyclones","#ae192d","Big 12",""],"NU":["Northwestern Wildcats","#492f92","Big Ten",""],"IU":["Indiana Hoosiers","#970310","Big Ten",""],"ND":["Notre Dame Fighting Irish","#062340","",""],"UK":["Kentucky Wildcats","#0033a0","SEC",""],"LOU":["Louisville Cardinals","#c9001f","ACC",""],"LSU":["LSU Tigers","#461d76","SEC",""],"BC":["Boston College Eagles","#8c2232","ACC",""],"MD":["Maryland Terrapins","#ce1126","Big Ten",""],"MSU":["Michigan State Spartans","#173f35","Big Ten",""],"MICH":["Michigan Wolverines","#00274c","Big Ten",""],"MINN":["Minnesota Golden Gophers","#5e0a2f","Big Ten",""],"MIZ":["Missouri Tigers","#f1b82d","SEC",""],"MISS":["Ole Miss Rebels","#13294b","SEC",""],"DUKE":["Duke Blue Devils","#00539b","ACC",""],"NCSU":["NC State Wolfpack","#cc0000","ACC",""],"UNC":["North Carolina Tar Heels","#7bafd4","ACC",""],"WAKE":["Wake Forest Demon Deacons","#ceb888","ACC",""],"NEB":["Nebraska Cornhuskers","#e31937","Big Ten",""],"RUTG":["Rutgers Scarlet Knights","#ce0e2d","Big Ten",""],"SYR":["Syracuse Orange","#000e54","ACC",""],"OSU":["Ohio State Buckeyes","#ba0c2f","Big Ten",""],"OKST":["Oklahoma State Cowboys","#fe5c00","Big 12",""],"OU":["Oklahoma Sooners","#990000","SEC",""],"PSU":["Penn State Nittany Lions","#061440","Big Ten",""],"PITT":["Pittsburgh Panthers","#003594","ACC",""],"CLEM":["Clemson Tigers","#f56600","ACC",""],"VAN":["Vanderbilt Commodores","#000000","SEC",""],"BAY":["Baylor Bears","#154734","Big 12",""],"TA&M":["Texas A&M Aggies","#500000","SEC",""],"HOU":["Houston Cougars","#c8102e","Big 12",""],"TEX":["Texas Longhorns","#af5c37","SEC",""],"BYU":["BYU Cougars","#0047ba","Big 12",""],"UTAH":["Utah Utes","#be0000","Big 12",""],"UVA":["Virginia Cavaliers","#232d4b","ACC",""],"VT":["Virginia Tech Hokies","#6a2c3e","ACC",""],"WASH":["Washington Huskies","#33006f","Big Ten",""],"WIS":["Wisconsin Badgers","#a00000","Big Ten",""],"WVU":["West Virginia Mountaineers","#eaaa00","Big 12",""],"ALA":["Alabama Crimson Tide","#9e1b32","SEC",""],"MSST":["Mississippi State Bulldogs","#5d1725","SEC",""],"ILL":["Illinois Fighting Illini","#ff5f05","Big Ten",""],"UCF":["UCF Knights","#000000","Big 12",""],"CIN":["Cincinnati Bearcats","#000000","Big 12",""],"IOWA":["Iowa Hawkeyes","#231f20","Big Ten",""],"KU":["Kansas Jayhawks","#0051ba","Big 12",""],"KSU":["Kansas State Wildcats","#330a57","Big 12",""],"MIA":["Miami Hurricanes","#f47423","ACC",""],"ORE":["Oregon Ducks","#00934b","Big Ten",""],"PUR":["Purdue Boilermakers","#ceb888","Big Ten",""],"SMU":["SMU Mustangs","#a80000","ACC",""],"SC":["South Carolina Gamecocks","#73000a","SEC",""],"TCU":["TCU Horned Frogs","#4d1979","Big 12",""],"TENN":["Tennessee Volunteers","#ff8200","SEC",""],"TTU":["Texas Tech Red Raiders","#da291c","Big 12",""]},"cbb":{"BC":["Boston College Eagles","#8c2232","ACC",""],"ARIZ":["Arizona Wildcats","#cc0033","Big 12",""],"MD":["Maryland Terrapins","#ce1126","Big Ten",""],"MSU":["Michigan State Spartans","#173f35","Big Ten",""],"MICH":["Michigan Wolverines","#00274c","Big Ten",""],"MINN":["Minnesota Golden Gophers","#5e0a2f","Big Ten",""],"MIZ":["Missouri Tigers","#f1b82d","SEC",""],"MISS":["Ole Miss Rebels","#13294b","SEC",""],"DUKE":["Duke Blue Devils","#00539b","ACC",""],"NCSU":["NC State Wolfpack","#cc0000","ACC",""],"UNC":["North Carolina Tar Heels","#7bafd4","ACC",""],"WAKE":["Wake Forest Demon Deacons","#ceb888","ACC",""],"CREI":["Creighton Bluejays","#005ca9","Big East",""],"NEB":["Nebraska Cornhuskers","#e31937","Big Ten",""],"RUTG":["Rutgers Scarlet Knights","#ce0e2d","Big Ten",""],"SYR":["Syracuse Orange","#000e54","ACC",""],"OSU":["Ohio State Buckeyes","#ba0c2f","Big Ten",""],"OKST":["Oklahoma State Cowboys","#fe5c00","Big 12",""],"AUB":["Auburn Tigers","#002b5c","SEC",""],"OU":["Oklahoma Sooners","#990000","SEC",""],"BTLR":["Butler Bulldogs","#0d1361","Big East",""],"UCF":["UCF Knights","#000000","Big 12",""],"PSU":["Penn State Nittany Lions","#061440","Big Ten",""],"CIN":["Cincinnati Bearcats","#000000","Big 12",""],"PITT":["Pittsburgh Panthers","#003594","ACC",""],"VILL":["Villanova Wildcats","#00205b","Big East",""],"GONZ":["Gonzaga Bulldogs","#041e42","",""],"CLEM":["Clemson Tigers","#f56600","ACC",""],"IOWA":["Iowa Hawkeyes","#231f20","Big Ten",""],"KU":["Kansas Jayhawks","#0051ba","Big 12",""],"KSU":["Kansas State Wildcats","#330a57","Big 12",""],"VAN":["Vanderbilt Commodores","#000000","SEC",""],"BAY":["Baylor Bears","#154734","Big 12",""],"MIA":["Miami Hurricanes","#f47423","ACC",""],"STAN":["Stanford Cardinal","#8c1515","ACC",""],"TA&M":["Texas A&M Aggies","#500000","SEC",""],"HOU":["Houston Cougars","#c8102e","Big 12",""],"ORE":["Oregon Ducks","#00934b","Big Ten",""],"CAL":["California Golden Bears","#041e42","ACC",""],"PROV":["Providence Friars","#000000","Big East",""],"PUR":["Purdue Boilermakers","#ceb888","Big Ten",""],"TEX":["Texas Longhorns","#af5c37","SEC",""],"BYU":["BYU Cougars","#0047ba","Big 12",""],"UTAH":["Utah Utes","#be0000","Big 12",""],"HALL":["Seton Hall Pirates","#0857B1","Big East",""],"SMU":["SMU Mustangs","#a80000","ACC",""],"SC":["South Carolina Gamecocks","#73000a","SEC",""],"UVA":["Virginia Cavaliers","#232d4b","ACC",""],"VT":["Virginia Tech Hokies","#6a2c3e","ACC",""],"SJU":["St. John's Red Storm","#d10000","Big East",""],"UCLA":["UCLA Bruins","#2774ae","Big Ten",""],"TCU":["TCU Horned Frogs","#4d1979","Big 12",""],"TENN":["Tennessee Volunteers","#ff8200","SEC",""],"WASH":["Washington Huskies","#33006f","Big Ten",""],"TTU":["Texas Tech Red Raiders","#da291c","Big 12",""],"MARQ":["Marquette Golden Eagles","#003366","Big East",""],"WIS":["Wisconsin Badgers","#a00000","Big Ten",""],"XAV":["Xavier Musketeers","#21304e","Big East",""],"WVU":["West Virginia Mountaineers","#eaaa00","Big 12",""],"USC":["USC Trojans","#9d2235","Big Ten",""],"DEP":["DePaul Blue Demons","#2d649c","Big East",""],"ALA":["Alabama Crimson Tide","#9e1b32","SEC",""],"MSST":["Mississippi State Bulldogs","#5d1725","SEC",""],"ILL":["Illinois Fighting Illini","#ff5f05","Big Ten",""],"COLO":["Colorado Buffaloes","#cfb87c","Big 12",""],"CONN":["UConn Huskies","#0c2340","Big East",""],"GTWN":["Georgetown Hoyas","#110E42","Big East",""],"FSU":["Florida State Seminoles","#782f40","ACC",""],"FLA":["Florida Gators","#0021a5","SEC",""],"GT":["Georgia Tech Yellow Jackets","#b3a369","ACC",""],"UGA":["Georgia Bulldogs","#ba0c2f","SEC",""],"ISU":["Iowa State Cyclones","#ae192d","Big 12",""],"NU":["Northwestern Wildcats","#492f92","Big Ten",""],"ARK":["Arkansas Razorbacks","#a32136","SEC",""],"IU":["Indiana Hoosiers","#970310","Big Ten",""],"ND":["Notre Dame Fighting Irish","#062340","ACC",""],"ASU":["Arizona State Sun Devils","#ffc627","Big 12",""],"UK":["Kentucky Wildcats","#0033a0","SEC",""],"LOU":["Louisville Cardinals","#c9001f","ACC",""],"LSU":["LSU Tigers","#461d76","SEC",""]}};
+const FB=[["QB",["QB"]],["RB",["RB"]],["WR",["WR"]],["WR",["WR"]],["TE",["TE"]],["FLEX",["RB","WR","TE"]],["K",["K"]],["DEF",["DL","LB","DB"]]];
 const LG={
-  nba:{name:"NBA",go:"Tip off",slots:[["G",["G"]],["G",["G"]],["F",["F"]],["F",["F"]],["C",["C"]],["6th",["G","F","C"]]]},
-  nfl:{name:"NFL",go:"Kick off",slots:[["QB",["QB"]],["RB",["RB"]],["WR",["WR"]],["WR",["WR"]],["TE",["TE"]],["FLEX",["RB","WR","TE"]],["K",["K"]],["DEF",["DL","LB","DB"]]]},
-  mlb:{name:"MLB",go:"Play ball",slots:[["C",["C"]],["1B",["1B"]],["2B",["2B"]],["3B",["3B"]],["SS",["SS"]],["OF",["OF"]],["OF",["OF"]],["OF",["OF"]],["DH",["C","1B","2B","3B","SS","OF","DH"]],["SP",["SP"]],["RP",["RP"]]]}
+  mlb:{name:"MLB",go:"Play ball",sim:"mlb",slots:[["C",["C"]],["1B",["1B"]],["2B",["2B"]],["3B",["3B"]],["SS",["SS"]],["OF",["OF"]],["OF",["OF"]],["OF",["OF"]],["DH",["C","1B","2B","3B","SS","OF","DH"]],["SP",["SP"]],["RP",["RP"]]]},
+  nfl:{name:"NFL",go:"Kick off",sim:"nfl",slots:FB},
+  nba:{name:"NBA",go:"Tip off",sim:"nba",slots:[["G",["G"]],["G",["G"]],["F",["F"]],["F",["F"]],["C",["C"]],["6th",["G","F","C"]]],
+       hoop:{base:111,k:0.16,pace:6,noise:8,floor:78,per:["Q1","Q2","Q3","Q4"],unit:"quarter",hot:8,ot:[7,9]}},
+  cfb:{name:"NCAA Football",short:"NCAA FB",go:"Kick off",sim:"nfl",college:true,slots:FB},
+  cbb:{name:"NCAA Basketball",short:"NCAA BB",go:"Tip off",sim:"nba",college:true,slots:[["G",["G"]],["G",["G"]],["F",["F"]],["F",["F"]],["C",["C","F"]],["6th",["G","F","C"]]],
+       hoop:{base:73,k:0.11,pace:4.5,noise:6,floor:45,per:["1st","2nd"],unit:"half",hot:10,ot:[5,7]}}
 };
+const allTimeLabel=lg=>LG[lg]&&LG[lg].college?(lg==="cfb"?"Since 2004":"Since 2005"):"All-time";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rnd=n=>Math.floor(Math.random()*n);
@@ -271,7 +285,7 @@ const last=n=>{const a=String(n).split(" ");const s=a[a.length-1];return (/^(Jr\
 const store={get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
 
 let DB=null;                       // DB[league][mode][team] = [players]
-const S={names:["Player 1","Player 2"],league:"nba",mode:"c",hard:false};
+const S={names:["Player 1","Player 2"],league:"nba",mode:"c",hard:false,pool:"all"};
 let G=null;                        // game in progress
 let timers=[];
 function clearTimers(){timers.forEach(clearTimeout);timers=[];}
@@ -280,12 +294,12 @@ function clearTimers(){timers.forEach(clearTimeout);timers=[];}
 function loadData(){
   $("#loadMsg").textContent="Loading rosters…";
   fetch("data.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(rows=>{
-    DB={nba:{c:{},a:{}},nfl:{c:{},a:{}},mlb:{c:{},a:{}}};
-    for(const p of rows){(DB[p.l][p.m][p.t]=DB[p.l][p.m][p.t]||[]).push(p);}
+    DB={};
+    for(const p of rows){const L=DB[p.l]||(DB[p.l]={c:{},a:{}});(L[p.m][p.t]=L[p.m][p.t]||[]).push(p);}
     $("#loadMsg").textContent="";
     $("#startBtn").disabled=false;
     const sv=store.get("rr_game");
-    if(sv&&sv.picks&&LG[sv.league]){$("#resumeBtn").hidden=false;}
+    if(sv&&sv.picks&&LG[sv.league]&&DB[sv.league]){$("#resumeBtn").hidden=false;}
   }).catch(()=>{
     $("#loadMsg").innerHTML='The rosters did not load. Check your connection, then <button class="btn small" type="button" id="retryBtn">Try again</button>';
     $("#retryBtn").onclick=loadData;
@@ -295,9 +309,32 @@ function loadData(){
 /* ---------- setup ---------- */
 function seg(id,key){
   const el=$(id);
-  el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S[key]=b.dataset.v;syncSetup();saveSettings();});
+  el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(key==="league"&&S.league!==b.dataset.v)S.pool="all";S[key]=b.dataset.v;syncSetup();saveSettings();});
+}
+function poolOptions(lg){
+  const T=TEAMS[lg];const confs=[],divs=[];
+  for(const a in T){const c=T[a][2],d=T[a][3];if(c&&!confs.includes(c))confs.push(c);if(d&&!divs.includes(d))divs.push(d);}
+  confs.sort();divs.sort();return {confs,divs};
+}
+function poolTeams(lg,pool){
+  const all=Object.keys(TEAMS[lg]);if(!pool||pool==="all")return all;
+  const i=pool[0]==="c"?2:3,v=pool.slice(2);const out=all.filter(a=>TEAMS[lg][a][i]===v);return out.length?out:all;
+}
+const poolLabel=pool=>(!pool||pool==="all")?"":pool.slice(2);
+function syncPool(){
+  const wrap=$("#poolWrap"),sel=$("#poolSel");
+  if(S.league==="any"){wrap.hidden=true;S.pool="all";return;}
+  wrap.hidden=false;const o=poolOptions(S.league);const word=LG[S.league].college?"Conference":(S.league==="mlb"?"League":"Conference");
+  let h='<option value="all">All teams</option>';
+  if(o.confs.length)h+=`<optgroup label="${word}">`+o.confs.map(c=>`<option value="c:${esc(c)}">${esc(c)} only</option>`).join("")+"</optgroup>";
+  if(o.divs.length)h+='<optgroup label="Division">'+o.divs.map(d=>`<option value="d:${esc(d)}">${esc(d)} only</option>`).join("")+"</optgroup>";
+  sel.innerHTML=h;
+  if(![...sel.options].some(x=>x.value===S.pool))S.pool="all";
+  sel.value=S.pool;
 }
 function syncSetup(){
+  syncPool();
+  $("#allSub").textContent=S.league==="cfb"?"each program's best since 2004":S.league==="cbb"?"each program's best since 2005":"each franchise's best ever";
   for(const b of document.querySelectorAll("#segLeague button"))b.setAttribute("aria-pressed",String(b.dataset.v===S.league));
   for(const b of document.querySelectorAll("#segMode button"))b.setAttribute("aria-pressed",String(b.dataset.v===S.mode));
   $("#hard").checked=!!S.hard;$("#name1").value=S.names[0];$("#name2").value=S.names[1];
@@ -318,9 +355,9 @@ function show(id){for(const s of ["setup","draft","game"])$("#"+s).hidden=(s!==i
 
 function startGame(){
   readNames();S.hard=$("#hard").checked;saveSettings();
-  const league=S.league==="any"?["mlb","nfl","nba"][rnd(3)]:S.league;
+  const league=S.league==="any"?Object.keys(LG)[rnd(Object.keys(LG).length)]:S.league;
   const n=LG[league].slots.length;
-  G={league,mode:S.mode,hard:S.hard,names:S.names.slice(),turn:0,picks:[Array(n).fill(null),Array(n).fill(null)],used:[[],[]],respins:[1,1],spin:null,sel:null,phase:"draft",recorded:false};
+  G={league,pool:S.league==="any"?"all":S.pool,mode:S.mode,hard:S.hard,names:S.names.slice(),turn:0,picks:[Array(n).fill(null),Array(n).fill(null)],used:[[],[]],respins:[1,1],spin:null,sel:null,phase:"draft",recorded:false};
   saveGame();show("draft");renderDraft();
 }
 function saveGame(){if(!G)return;const c=Object.assign({},G);delete c.result;c.sel=null;if(c.phase==="sim"||c.phase==="final")c.phase="ready";store.set("rr_game",c);}
@@ -331,19 +368,20 @@ const takenSet=()=>{const s=new Set();for(const side of G.picks)for(const p of s
 const isTaken=(p,taken)=>taken.has(kOf(p))||taken.has("n:"+p.n);
 const openSlots=t=>LG[G.league].slots.map((s,i)=>G.picks[t][i]?null:{i,label:s[0],ok:s[1]}).filter(Boolean);
 const fits=(p,slot)=>p.p.some(x=>slot.ok.includes(x));
-const posText=p=>G.league==="nba"?p.d:p.p.join("/");
+const posText=p=>p.d||p.p.join("/");
 function eligibleCount(team,t,taken){const os=openSlots(t);return DB[G.league][G.mode][team].filter(p=>!isTaken(p,taken)&&os.some(s=>fits(p,s))).length;}
 function pickTeam(t){
-  const taken=takenSet();const all=Object.keys(TEAMS[G.league]);
+  const taken=takenSet();const all=poolTeams(G.league,G.pool);
   let pool=all.filter(a=>!G.used[t].includes(a)&&eligibleCount(a,t,taken)>0);
   if(!pool.length)pool=all.filter(a=>eligibleCount(a,t,taken)>0);
+  if(!pool.length)pool=Object.keys(TEAMS[G.league]).filter(a=>eligibleCount(a,t,taken)>0);   // nobody left in this group for the open spots
   if(!pool.length)pool=all;
   return pool[rnd(pool.length)];
 }
 function badge(lg,ab){
   const c=TEAMS[lg][ab][1];const h=c.replace("#","");const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);
   const lum=(0.299*r+0.587*g+0.114*b)/255;
-  return `<span class="badge" style="background:${esc(c)};color:${lum>0.6?"#111":"#fff"}">${esc(ab)}</span>`;
+  return `<span class="badge" style="background:${esc(c)};color:${lum>0.6?"#111":"#fff"};font-size:${ab.length>4?14:ab.length>3?17:22}px">${esc(ab)}</span>`;
 }
 function spin(isRespin){
   const t=G.turn;const team=pickTeam(t);
@@ -353,7 +391,7 @@ function spin(isRespin){
   const land=()=>{G.spin={team};if(!G.used[t].includes(team))G.used[t].push(team);saveGame();renderDraft();};
   if(reduce){land();return;}
   G.spin={rolling:true};renderStage();
-  const names=Object.keys(TEAMS[G.league]);let n=0;
+  const names=poolTeams(G.league,G.pool);let n=0;
   const tick=()=>{
     const el=$("#reelName"),bd=$("#reelBadge");if(!el)return;
     const a=names[rnd(names.length)];el.textContent=TEAMS[G.league][a][0];bd.innerHTML=badge(G.league,a);
@@ -365,7 +403,7 @@ function renderBar(){
   const n=LG[G.league].slots.length;const cnt=t=>G.picks[t].filter(Boolean).length;
   const on=t=>(G.phase==="draft"&&G.turn===t)?" on":"";
   $("#bar").innerHTML=`<div class="who w1"><span class="${on(0).trim()}">${esc(G.names[0])}</span><small>${cnt(0)} of ${n} drafted</small></div>
-  <div class="mid">${LG[G.league].name}<br>${G.mode==="c"?"Today":"All-time"}</div>
+  <div class="mid">${esc(LG[G.league].short||LG[G.league].name)}${poolLabel(G.pool)?"<br>"+esc(poolLabel(G.pool)):""}<br>${G.mode==="c"?"Today":allTimeLabel(G.league)}</div>
   <div class="who w2"><span class="${on(1).trim()}">${esc(G.names[1])}</span><small>${cnt(1)} of ${n} drafted</small></div>`;
 }
 function renderRosters(){
@@ -416,7 +454,7 @@ function renderStage(){
     confirm=`<div class="confirm"><p>Draft ${esc(selP.p.n)}${labels.length>1?" at":""}</p>${labels.map(l=>`<button type="button" class="btn go small" data-slot="${esc(l)}">${labels.length>1?esc(l):"Draft at "+esc(l)}</button>`).join("")}</div>`;
   }
   const canRe=G.respins[t]>0;
-  st.innerHTML=`<div class="stage t${t}"><div class="reel">${badge(G.league,team)}<div class="tn">${esc(TEAMS[G.league][team][0])}<small>${esc(G.names[t])}, pick one player${G.mode==="a"?" from the franchise's all-time list":""}</small></div></div>
+  st.innerHTML=`<div class="stage t${t}"><div class="reel">${badge(G.league,team)}<div class="tn">${esc(TEAMS[G.league][team][0])}<small>${esc(G.names[t])}, pick one player${G.mode==="a"?(LG[G.league].college?" from the program's best "+allTimeLabel(G.league).toLowerCase():" from the franchise's all-time list"):""}${poolTeams(G.league,G.pool).includes(team)?"":" (nobody left in "+esc(poolLabel(G.pool))+" fits your open spots, so this spin came from the whole league)"}</small></div></div>
     ${needHtml}<ul class="plist">${rows}</ul>${confirm}
     <div class="stagebtns"><button class="btn small" id="respinBtn" type="button" ${canRe?"":"disabled"}>${canRe?"Use my re-spin":"Re-spin used"}</button></div></div>`;
   st.querySelector(".plist").onclick=e=>{const b=e.target.closest(".prow");if(!b||b.disabled)return;G.sel=kOf(list[+b.dataset.i].p);renderStage();const c=st.querySelector(".confirm");if(c&&c.scrollIntoView)c.scrollIntoView({block:"nearest"});};
@@ -437,41 +475,42 @@ function renderDraft(){renderBar();renderStage();renderRosters();}
 /* ---------- simulations ---------- */
 function lineSnap(L){return [L[0].slice(),L[1].slice()];}
 
-function simNBA(T,names){
+function simNBA(T,names,lg){
+  const H=LG[lg].hoop,NP=H.per.length;
   const pow=t=>t.reduce((s,p,i)=>s+(p.r-60)*(i===5?0.6:1),0);
-  const d=pow(T[0])-pow(T[1]);const pace=gauss()*6;
-  const tot=[0,1].map(k=>Math.max(78,Math.round(111+(k?-1:1)*d*0.16+pace+gauss()*8)));
-  const per=["Q1","Q2","Q3","Q4"];const L=[[],[]];const ev=[];
-  const st=[0,1].map(k=>T[k].map(p=>({p,pts:0,reb:Math.max(0,Math.round(p.q[1]*(1+gauss()*0.28))),ast:Math.max(0,Math.round(p.q[2]*(1+gauss()*0.3))),q:[0,0,0,0]})));
+  const d=pow(T[0])-pow(T[1]);const pace=gauss()*H.pace;
+  const tot=[0,1].map(k=>Math.max(H.floor,Math.round(H.base+(k?-1:1)*d*H.k+pace+gauss()*H.noise)));
+  const per=H.per.slice();const L=[[],[]];const ev=[];
+  const st=[0,1].map(k=>T[k].map(p=>({p,pts:0,reb:Math.max(0,Math.round(p.q[1]*(1+gauss()*0.28))),ast:Math.max(0,Math.round(p.q[2]*(1+gauss()*0.3))),q:Array(NP).fill(0)})));
   const bench=[0,0];const qt=[[],[]];
   for(const k of [0,1]){
-    let w=[0,0,0,0].map(()=>Math.max(0.15,0.25+gauss()*0.035));const sw=w.reduce((a,b)=>a+b,0);w=w.map(x=>x/sw);
-    let left=tot[k];for(let j=0;j<4;j++){const v=j===3?left:Math.round(tot[k]*w[j]);qt[k].push(v);left-=v;}
+    let w=Array(NP).fill(0).map(()=>Math.max(0.6/NP,1/NP+gauss()*0.035));const sw=w.reduce((a,b)=>a+b,0);w=w.map(x=>x/sw);
+    let left=tot[k];for(let j=0;j<NP;j++){const v=j===NP-1?left:Math.round(tot[k]*w[j]);qt[k].push(v);left-=v;}
     const ws=T[k].map((p,i)=>Math.max(1,p.q[0])*(i===5?0.8:1)*Math.max(0.5,1+gauss()*0.17));const s=ws.reduce((a,b)=>a+b,0);
     const starPts=Math.round(tot[k]*0.85);let used=0;
     st[k].forEach((x,i)=>{x.pts=Math.round(starPts*ws[i]/s);used+=x.pts;});
     bench[k]=tot[k]-used;
-    st[k].forEach(x=>{for(let n=0;n<x.pts;n++){let r=Math.random()*tot[k];let j=0;while(j<3&&r>qt[k][j]){r-=qt[k][j];j++;}x.q[j]++;}});
+    st[k].forEach(x=>{for(let n=0;n<x.pts;n++){let r=Math.random()*tot[k];let j=0;while(j<NP-1&&r>qt[k][j]){r-=qt[k][j];j++;}x.q[j]++;}});
   }
   const run=[0,0];const cum=[st[0].map(()=>0),st[1].map(()=>0)];
-  for(let j=0;j<4;j++){
+  for(let j=0;j<NP;j++){
     let hot=null;
     for(const k of [0,1])st[k].forEach((x,i)=>{cum[k][i]+=x.q[j];if(!hot||x.q[j]>hot.v)hot={v:x.q[j],x,k};});
-    if(hot&&hot.v>=8)ev.push({per:per[j],who:hot.k,txt:`${hot.x.p.n} pours in ${hot.v} in the quarter.`,s:[run[0]+Math.round(qt[0][j]/2),run[1]+Math.round(qt[1][j]/2)],line:lineSnap(L),now:per[j]});
+    if(hot&&hot.v>=H.hot)ev.push({per:per[j],who:hot.k,txt:`${hot.x.p.n} pours in ${hot.v} in the ${H.unit}.`,s:[run[0]+Math.round(qt[0][j]/2),run[1]+Math.round(qt[1][j]/2)],line:lineSnap(L),now:per[j]});
     run[0]+=qt[0][j];run[1]+=qt[1][j];L[0].push(qt[0][j]);L[1].push(qt[1][j]);
     const lead=k=>{let b=0;cum[k].forEach((v,i)=>{if(v>cum[k][b])b=i;});return `${last(st[k][b].p.n)} ${cum[k][b]}`;};
-    ev.push({per:per[j],who:null,txt:`End of ${per[j]}. Top scorers: ${lead(0)}, ${lead(1)}.`,s:run.slice(),line:lineSnap(L),now:j===3?"End of regulation":"End of "+per[j]});
+    ev.push({per:per[j],who:null,txt:`${j===NP-1?"End of regulation":(NP===2?"Halftime":"End of "+per[j])}. Top scorers: ${lead(0)}, ${lead(1)}.`,s:run.slice(),line:lineSnap(L),now:j===NP-1?"End of regulation":(NP===2?"Halftime":"End of "+per[j])});
   }
   let ot=0;
   while(run[0]===run[1]){
-    ot++;const a=7+rnd(9);let b=7+rnd(9);if(ot>=3&&a===b)b++;
+    ot++;const a=H.ot[0]+rnd(H.ot[1]);let b=H.ot[0]+rnd(H.ot[1]);if(ot>=3&&a===b)b++;
     const add=[a,b];per.push(ot>1?"OT"+ot:"OT");
     for(const k of [0,1]){run[k]+=add[k];L[k].push(add[k]);const star=st[k].reduce((m,x)=>x.pts>m.pts?x:m);const sp=Math.min(add[k],3+rnd(5));star.pts+=sp;bench[k]+=add[k]-sp;}
     ev.push({per:per[per.length-1],who:run[0]>run[1]?0:(run[1]>run[0]?1:null),txt:`Overtime! ${names[0]} ${add[0]}, ${names[1]} ${add[1]} in the extra period.`,s:run.slice(),line:lineSnap(L),now:"End of "+per[per.length-1]});
   }
   const win=run[0]>run[1]?0:1;
   const best=st[win].reduce((m,x)=>(x.pts+0.7*x.reb+0.7*x.ast)>(m.pts+0.7*m.reb+0.7*m.ast)?x:m);
-  const box=k=>`<div class="scroll"><table><thead><tr><th>Player</th><th>PTS</th><th>REB</th><th>AST</th></tr></thead><tbody>${st[k].map((x,i)=>`<tr><td>${esc(x.p.n)} <small>${esc(LG.nba.slots[i][0])}</small></td><td>${x.pts}</td><td>${x.reb}</td><td>${x.ast}</td></tr>`).join("")}<tr><td>Bench</td><td>${bench[k]}</td><td></td><td></td></tr></tbody></table></div>`;
+  const box=k=>`<div class="scroll"><table><thead><tr><th>Player</th><th>PTS</th><th>REB</th><th>AST</th></tr></thead><tbody>${st[k].map((x,i)=>`<tr><td>${esc(x.p.n)} <small>${esc(LG[lg].slots[i][0])}</small></td><td>${x.pts}</td><td>${x.reb}</td><td>${x.ast}</td></tr>`).join("")}<tr><td>Bench</td><td>${bench[k]}</td><td></td><td></td></tr></tbody></table></div>`;
   return {per,ev,score:run,line:L,win,pog:`${best.p.n}: ${best.pts} points, ${best.reb} rebounds, ${best.ast} assists`,box:[box(0),box(1)]};
 }
 
@@ -625,11 +664,11 @@ function simMLB(T,names){
 /* ---------- game screen ---------- */
 function playGame(){
   clearTimers();
-  const T=G.picks;const res=(G.league==="nba"?simNBA:G.league==="nfl"?simNFL:simMLB)(T,G.names);
+  const T=G.picks;const kind=LG[G.league].sim;const res=(kind==="nba"?simNBA:kind==="nfl"?simNFL:simMLB)(T,G.names,G.league);
   G.result=res;G.phase="sim";G.recorded=false;
   show("game");
   $("#feed").innerHTML="";$("#finalCard").hidden=true;$("#afterBtns").hidden=true;$("#boxes").hidden=true;$("#skipBtn").hidden=false;
-  paintScore([0,0],G.league==="mlb"?"First pitch":G.league==="nfl"?"Kickoff":"Tip-off",[[],[]]);
+  paintScore([0,0],LG[G.league].sim==="mlb"?"First pitch":LG[G.league].sim==="nfl"?"Kickoff":"Tip-off",[[],[]]);
   let i=0;
   const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const step=()=>{
@@ -642,7 +681,7 @@ function playGame(){
 function paintScore(s,now,line){
   const res=G.result;
   $("#sb").innerHTML=`<div class="side a"><span class="nm">${esc(G.names[0])}</span><span class="pts">${s[0]}</span></div><div class="mid">${esc(now)}</div><div class="side b"><span class="nm">${esc(G.names[1])}</span><span class="pts">${s[1]}</span></div>`;
-  const cols=Math.max(line[0].length,line[1].length,G.league==="mlb"?9:4);
+  const cols=Math.max(line[0].length,line[1].length,G.league==="mlb"?9:(LG[G.league].hoop?LG[G.league].hoop.per.length:4));
   const head=[];for(let j=0;j<cols;j++)head.push(`<th>${esc(res.per[j]||String(j+1))}</th>`);
   const row=k=>{let h="";for(let j=0;j<cols;j++){const v=line[k][j];h+=`<td>${v===undefined||v===null?"":esc(v)}</td>`;}return `<tr><td>${esc(G.names[k])}</td>${h}<td class="tot">${s[k]}</td></tr>`;};
   $("#lineTbl").innerHTML=`<thead><tr><th></th>${head.join("")}<th>${G.league==="mlb"?"R":"T"}</th></tr></thead><tbody>${row(0)}${row(1)}</tbody>`;
@@ -676,18 +715,19 @@ function skipToEnd(){
 
 /* ---------- wiring ---------- */
 seg("#segLeague","league");seg("#segMode","mode");
+$("#poolSel").addEventListener("change",()=>{S.pool=$("#poolSel").value;saveSettings();});
 $("#name1").addEventListener("change",()=>{readNames();saveSettings();showRecord();});
 $("#name2").addEventListener("change",()=>{readNames();saveSettings();showRecord();});
 $("#hard").addEventListener("change",()=>{S.hard=$("#hard").checked;saveSettings();});
 $("#startBtn").onclick=startGame;
-$("#resumeBtn").onclick=()=>{const sv=store.get("rr_game");if(!sv)return;G=sv;G.sel=null;if(G.spin&&G.spin.rolling)G.spin=null;show("draft");renderDraft();};
+$("#resumeBtn").onclick=()=>{const sv=store.get("rr_game");if(!sv)return;G=sv;G.sel=null;if(!G.pool)G.pool="all";if(G.spin&&G.spin.rolling)G.spin=null;show("draft");renderDraft();};
 $("#quitBtn").onclick=()=>{clearTimers();store.del("rr_game");G=null;$("#resumeBtn").hidden=true;show("setup");syncSetup();};
 $("#skipBtn").onclick=skipToEnd;
 $("#againBtn").onclick=()=>{playGame();window.scrollTo(0,0);};
 $("#newBtn").onclick=()=>{clearTimers();store.del("rr_game");G=null;$("#resumeBtn").hidden=true;show("setup");syncSetup();};
 (function init(){
   const sv=store.get("rr_settings");
-  if(sv&&Array.isArray(sv.names)){S.names=[String(sv.names[0]||"Player 1").slice(0,14),String(sv.names[1]||"Player 2").slice(0,14)];if(["mlb","nfl","nba","any"].includes(sv.league))S.league=sv.league;if(sv.mode==="a"||sv.mode==="c")S.mode=sv.mode;S.hard=!!sv.hard;}
+  if(sv&&Array.isArray(sv.names)){S.names=[String(sv.names[0]||"Player 1").slice(0,14),String(sv.names[1]||"Player 2").slice(0,14)];if(sv.league==="any"||LG[sv.league])S.league=sv.league;if(typeof sv.pool==="string")S.pool=sv.pool;if(sv.mode==="a"||sv.mode==="c")S.mode=sv.mode;S.hard=!!sv.hard;}
   syncSetup();loadData();
 })();
 </script>
