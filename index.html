@@ -56,9 +56,20 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
 .card h2{font-size:20px;color:var(--mute);margin-bottom:10px;letter-spacing:.06em}
 .names{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.names label{display:flex;flex-direction:column;gap:4px;font:600 15px var(--display);letter-spacing:.06em;text-transform:uppercase}
+.names .pf{display:flex;flex-direction:column;gap:6px;min-width:0;font:600 15px var(--display);letter-spacing:.06em;text-transform:uppercase}
+.names.one{grid-template-columns:1fr}
 .names .l1{color:var(--p1)} .names .l2{color:var(--p2)}
-.names input{min-width:0;width:100%;min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--ink);padding:8px 12px;font:600 18px var(--body);color:var(--chalk)}
+.names input,.names select,#codeIn{min-width:0;width:100%;min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--ink);padding:8px 12px;font:600 18px var(--body);color:var(--chalk);text-transform:none;letter-spacing:0}
+#codeIn{font:700 28px var(--display);letter-spacing:.2em;text-transform:uppercase;text-align:center}
+.code{font:700 64px/1 var(--display);letter-spacing:.14em;color:var(--gold);margin:8px 0 12px}
+.recs{display:flex;flex-direction:column;gap:6px}
+.recs details{background:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.recs summary{cursor:pointer;display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:baseline;font-weight:600;min-height:28px}
+.recs summary .wl{font:700 20px var(--display);color:var(--gold)}
+.recs summary .st{font:600 14px var(--display);color:var(--mute);letter-spacing:.05em}
+.recs dl{margin:8px 0 4px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+.recs dt{color:var(--mute)} .recs dd{margin:0}
+.netbar{color:var(--gold);margin:0 0 8px;min-height:0}
 .seg{display:grid;gap:8px}
 .seg.six{grid-template-columns:repeat(3,minmax(0,1fr))} .seg.six button{font-size:18px}
 .pool{display:flex;flex-direction:column;gap:4px;margin-top:12px;font:600 15px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
@@ -90,12 +101,29 @@ details.about p{margin:8px 0;max-width:68ch}
     <div class="stack">
       <div class="card">
         <h2>Who's playing</h2>
-        <div class="names">
-          <label class="l1" for="name1">Drafts first<input id="name1" maxlength="14" autocomplete="off" value="Player 1"></label>
-          <label class="l2" for="name2">Drafts second<input id="name2" maxlength="14" autocomplete="off" value="Player 2"></label>
+        <div class="seg two" id="segPlay" style="margin-bottom:12px">
+          <button type="button" data-v="local" aria-pressed="true">One device<small>pass it back and forth</small></button>
+          <button type="button" data-v="online" aria-pressed="false">Two devices<small>each on your own screen</small></button>
         </div>
+        <div class="names" id="namesGrid">
+          <div class="pf l1" id="pf1"><span id="lab1">Drafts first</span>
+            <select id="pick1" aria-label="Saved player who drafts first"></select>
+            <input id="name1" maxlength="14" autocomplete="off" placeholder="Type a name" aria-label="Name of the player who drafts first" value="Player 1"></div>
+          <div class="pf l2" id="pf2"><span>Drafts second</span>
+            <select id="pick2" aria-label="Saved player who drafts second"></select>
+            <input id="name2" maxlength="14" autocomplete="off" placeholder="Type a name" aria-label="Name of the player who drafts second" value="Player 2"></div>
+        </div>
+        <div id="onlineBox" hidden>
+          <div class="seg two" id="segRole" style="margin-top:12px">
+            <button type="button" data-v="host" aria-pressed="true">Start a game<small>you get a code to share</small></button>
+            <button type="button" data-v="join" aria-pressed="false">Join a game<small>type the other player's code</small></button>
+          </div>
+          <label class="pool" for="codeIn" id="codeWrap" hidden><span>Game code</span>
+            <input id="codeIn" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+        </div>
+        <p class="loadmsg" id="netMsg" role="status"></p>
       </div>
-      <div class="card">
+      <div class="card" id="cardLeague">
         <h2>League</h2>
         <div class="seg six" id="segLeague">
           <button type="button" data-v="mlb" aria-pressed="false">MLB<small>11 spots</small></button>
@@ -109,7 +137,7 @@ details.about p{margin:8px 0;max-width:68ch}
           <select id="poolSel"><option value="all">All teams</option></select>
         </label>
       </div>
-      <div class="card">
+      <div class="card" id="cardPool">
         <h2>Player pool</h2>
         <div class="seg two" id="segMode">
           <button type="button" data-v="c" aria-pressed="true">Today's rosters<small>this season's players and stats</small></button>
@@ -125,15 +153,16 @@ details.about p{margin:8px 0;max-width:68ch}
       <div class="card">
         <h2>How it works</h2>
         <ol class="steps">
-          <li><span>Take turns on one device. On your turn, <b>spin</b> for a random team. You each get your own spins.</span></li>
+          <li><span>Take turns on one device, or choose Two devices and share a game code. On your turn, <b>spin</b> for a random team. You each get your own spins.</span></li>
           <li><span><b>Draft one player</b> from that team into an open spot in your lineup. Once a player is taken, nobody else can have him.</span></li>
           <li><span>Each of you gets <b>one re-spin</b> per game if you hate the team you landed on.</span></li>
           <li><span>When both lineups are full, the app <b>plays the game</b> from the players' real stats and shows the scoreboard, big plays and box score.</span></li>
         </ol>
       </div>
       <div class="card">
-        <h2>Series record</h2>
+        <h2>Records on this device</h2>
         <p class="record" id="recordLine">No games played yet</p>
+        <div class="recs" id="recordsBox"></div>
       </div>
     </div>
   </div>
@@ -143,6 +172,7 @@ details.about p{margin:8px 0;max-width:68ch}
     <p><b>All-time greats</b> are each franchise's leaders while playing for that franchise, including its earlier cities. Their ratings weigh how good they were and how long they did it there. MLB covers 1901 to 2025, NBA covers 1947 to today plus ABA years for the Pacers, Nets, Nuggets and Spurs, and NFL is complete from 1970 with a partial record before that.</p>
     <p>Ratings run from 50 to 99 and are adjusted for era. About 20 pre-1970 NFL offensive stars were entered by hand from memory, and NFL defenders from before 1999 are rated on career value and honors because tackles and sacks were not tracked for much of that time. Treat those as close, not official.</p>
     <p><b>NCAA football</b> has the Power 4 conferences plus Notre Dame, and <b>NCAA basketball</b> has the Power 4, the Big East and Gonzaga. College stats only go back to the 2004 football season and the 2004-05 basketball season, so the all-time option means the best since then, with no earlier legends. College ratings compare players with others at the same position in this game, and stats put up at a school outside this game count for a little less. College defenders from before 2023 are rated by where they went in the NFL draft, because college defensive box scores are incomplete before then.</p>
+    <p><b>Records</b> are saved under each player name on this device only, so two tablets keep separate records. <b>Two-device play</b> needs the internet on both devices; the game in progress is kept online under its code so both screens stay in step.</p>
     <p>The game result is a simulation with luck in it, so the better lineup wins more often, not every time.</p>
     <p>Data: SportsDataverse (sportsdataverse.org), CC BY 4.0; nflverse; the Lahman Baseball Database; Basketball-Reference and Pro-Football-Reference derived public datasets. Not affiliated with MLB, the NFL, the NBA or the NCAA.</p>
   </details>
@@ -197,7 +227,17 @@ details.about p{margin:8px 0;max-width:68ch}
 .ros .avg{margin:8px 0 0;color:var(--mute);font-size:13px}
 .quit{margin-top:16px}
 </style>
+<section id="lobby" hidden>
+  <div class="stage">
+    <h2>Waiting for the other player</h2>
+    <p class="sub">On the other device, open Roster Roulette, choose Two devices, then Join a game, and type this code.</p>
+    <p class="code" id="lobbyCode"></p>
+    <p class="sub" id="lobbyInfo"></p>
+    <button class="btn small" id="lobbyCancel" type="button">Cancel</button>
+  </div>
+</section>
 <section id="draft" hidden>
+  <p class="loadmsg netbar" id="netBar" role="status"></p>
   <div class="bar" id="bar"></div>
   <div class="draftgrid">
     <div id="stage" aria-live="polite"></div>
@@ -254,6 +294,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
   <div class="gamebtns" id="afterBtns" hidden>
     <button class="btn go" id="againBtn" type="button">Run it back</button>
     <button class="btn" id="newBtn" type="button">New draft</button>
+    <button class="btn" id="leaveBtn" type="button" hidden>Leave game</button>
   </div>
   <div class="boxes" id="boxes" hidden></div>
   <h2 style="font-size:20px;color:var(--mute);margin:16px 0 8px;letter-spacing:.06em">Play by play</h2>
@@ -285,7 +326,9 @@ const last=n=>{const a=String(n).split(" ");const s=a[a.length-1];return (/^(Jr\
 const store={get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
 
 let DB=null;                       // DB[league][mode][team] = [players]
-const S={names:["Player 1","Player 2"],league:"nba",mode:"c",hard:false,pool:"all"};
+const S={names:["Player 1","Player 2"],league:"nba",mode:"c",hard:false,pool:"all",play:"local",role:"host"};
+let NET=null;                      // two-device session: {api,code,me,seq,sid,unsub}
+const mine=()=>!G||!G.online||!NET||G.turn===NET.me;
 let G=null;                        // game in progress
 let timers=[];
 function clearTimers(){timers.forEach(clearTimeout);timers=[];}
@@ -298,8 +341,7 @@ function loadData(){
     for(const p of rows){const L=DB[p.l]||(DB[p.l]={c:{},a:{}});(L[p.m][p.t]=L[p.m][p.t]||[]).push(p);}
     $("#loadMsg").textContent="";
     $("#startBtn").disabled=false;
-    const sv=store.get("rr_game");
-    if(sv&&sv.picks&&LG[sv.league]&&DB[sv.league]){$("#resumeBtn").hidden=false;}
+    syncResume();
   }).catch(()=>{
     $("#loadMsg").innerHTML='The rosters did not load. Check your connection, then <button class="btn small" type="button" id="retryBtn">Try again</button>';
     $("#retryBtn").onclick=loadData;
@@ -337,30 +379,167 @@ function syncSetup(){
   $("#allSub").textContent=S.league==="cfb"?"each program's best since 2004":S.league==="cbb"?"each program's best since 2005":"each franchise's best ever";
   for(const b of document.querySelectorAll("#segLeague button"))b.setAttribute("aria-pressed",String(b.dataset.v===S.league));
   for(const b of document.querySelectorAll("#segMode button"))b.setAttribute("aria-pressed",String(b.dataset.v===S.mode));
-  $("#hard").checked=!!S.hard;$("#name1").value=S.names[0];$("#name2").value=S.names[1];
+  for(const b of document.querySelectorAll("#segPlay button"))b.setAttribute("aria-pressed",String(b.dataset.v===S.play));
+  for(const b of document.querySelectorAll("#segRole button"))b.setAttribute("aria-pressed",String(b.dataset.v===S.role));
+  const on=S.play==="online",join=on&&S.role==="join";
+  $("#onlineBox").hidden=!on;$("#pf2").hidden=on;$("#namesGrid").classList.toggle("one",on);$("#lab1").textContent=on?"You":"Drafts first";
+  $("#codeWrap").hidden=!join;$("#cardLeague").hidden=join;$("#cardPool").hidden=join;
+  $("#startBtn").textContent=!on?"Start the draft":(join?"Join the game":"Create the game");
+  $("#hard").checked=!!S.hard;fillPick(1);fillPick(2);
   showRecord();
+}
+/* ---------- player profiles (this device only) ---------- */
+const PROF=()=>store.get("rr_profiles")||{};
+function fillPick(i){
+  const sel=$("#pick"+i),inp=$("#name"+i);const cur=String(S.names[i-1]||"");
+  const ps=Object.values(PROF()).sort((a,b)=>(b.w+b.l)-(a.w+a.l)||a.name.localeCompare(b.name));
+  sel.innerHTML=ps.map(p=>`<option value="${esc(p.name)}">${esc(p.name)} (${p.w}-${p.l})</option>`).join("")+'<option value="__new">New player…</option>';
+  const has=ps.find(p=>p.name.toLowerCase()===cur.toLowerCase());
+  sel.hidden=!ps.length;
+  if(has){sel.value=has.name;inp.hidden=true;inp.value=has.name;}else{sel.value="__new";inp.hidden=false;inp.value=cur;}
+}
+function pickedName(i){const sel=$("#pick"+i),inp=$("#name"+i);return (!sel.hidden&&sel.value!=="__new")?sel.value:inp.value.trim();}
+function recordGame(names,win,league,score){
+  const P=PROF();
+  names.forEach((nm,i)=>{
+    const k=nm.toLowerCase();const p=P[k]||(P[k]={name:nm,w:0,l:0,st:0,best:0,lg:{},vs:{},big:null});p.name=nm;
+    const won=i===win;if(won)p.w++;else p.l++;
+    p.st=won?(p.st>0?p.st+1:1):(p.st<0?p.st-1:-1);if(p.st>p.best)p.best=p.st;
+    const L=p.lg[league]||(p.lg[league]=[0,0]);L[won?0:1]++;
+    const ok=names[1-i].toLowerCase();const v=p.vs[ok]||(p.vs[ok]={name:names[1-i],w:0,l:0});v.name=names[1-i];if(won)v.w++;else v.l++;
+    const m=score[i]-score[1-i];if(won&&(!p.big||m>p.big.m))p.big={m,s:score[i]+"–"+score[1-i],vs:names[1-i],lg:league};
+  });
+  store.set("rr_profiles",P);
+}
+function h2h(a,b){const p=PROF()[String(a).toLowerCase()];const v=p&&p.vs[String(b).toLowerCase()];return v?[v.w,v.l]:[0,0];}
+function migrateRecords(){
+  if(store.get("rr_prof_migrated"))return;const old=store.get("rr_record");const P=PROF();
+  const cap=x=>x.replace(/(^|\s)\S/g,c=>c.toUpperCase());
+  if(old)for(const key in old){const [a,b]=key.split("|");const r=old[key];if(!a||!b||!Array.isArray(r))continue;
+    [[a,b,r[0],r[1]],[b,a,r[1],r[0]]].forEach(([me,op,w,l])=>{const p=P[me]||(P[me]={name:cap(me),w:0,l:0,st:0,best:0,lg:{},vs:{},big:null});p.w+=w;p.l+=l;const v=p.vs[op]||(p.vs[op]={name:cap(op),w:0,l:0});v.w+=w;v.l+=l;});}
+  store.set("rr_profiles",P);store.set("rr_prof_migrated",1);
 }
 function saveSettings(){store.set("rr_settings",S);}
 function readNames(){
-  const a=$("#name1").value.trim()||"Player 1";let b=$("#name2").value.trim()||"Player 2";
+  const a=pickedName(1)||"Player 1";let b=pickedName(2)||"Player 2";
   if(a.toLowerCase()===b.toLowerCase())b=b+" 2";
   S.names=[a,b];
 }
-function recKey(){return S.names[0].toLowerCase()+"|"+S.names[1].toLowerCase();}
 function showRecord(){
-  const all=store.get("rr_record")||{};const r=all[recKey()];
-  $("#recordLine").innerHTML=r?`<b>${esc(S.names[0])} ${r[0]}</b> &nbsp;–&nbsp; <b>${r[1]} ${esc(S.names[1])}</b>`:"No games played yet";
+  const P=PROF();const ps=Object.values(P).sort((a,b)=>(b.w+b.l)-(a.w+a.l)||a.name.localeCompare(b.name));
+  const r=h2h(S.names[0],S.names[1]);
+  $("#recordLine").innerHTML=!ps.length?"No games played yet":(S.play==="online"||!(r[0]+r[1]))?"":`Head to head: <b>${esc(S.names[0])} ${r[0]}</b> &nbsp;–&nbsp; <b>${r[1]} ${esc(S.names[1])}</b>`;
+  const lgName=k=>LG[k]?(LG[k].short||LG[k].name):k;
+  $("#recordsBox").innerHTML=ps.map(p=>{
+    const g=p.w+p.l;const pct=g?(p.w/g).toFixed(3).replace(/^0/,""):"–";
+    const st=p.st>0?"W"+p.st:p.st<0?"L"+(-p.st):"";
+    const lg=Object.keys(p.lg).map(k=>`${esc(lgName(k))} ${p.lg[k][0]}-${p.lg[k][1]}`).join(" · ")||"–";
+    const vs=Object.values(p.vs).map(v=>`${esc(v.name)} ${v.w}-${v.l}`).join(" · ")||"–";
+    return `<details><summary><span>${esc(p.name)}</span><span class="st">${st}</span><span class="wl tabnum">${p.w}-${p.l}</span></summary>
+      <dl><dt>Win rate</dt><dd class="tabnum">${pct}</dd><dt>Best win streak</dt><dd>${p.best||0}</dd><dt>By league</dt><dd>${lg}</dd><dt>Against</dt><dd>${vs}</dd>
+      <dt>Biggest win</dt><dd>${p.big?esc(p.big.s)+" over "+esc(p.big.vs)+" ("+esc(lgName(p.big.lg))+")":"–"}</dd></dl>
+      <button class="btn small" type="button" data-del="${esc(p.name.toLowerCase())}">Delete ${esc(p.name)}'s record</button></details>`;
+  }).join("");
 }
-function show(id){for(const s of ["setup","draft","game"])$("#"+s).hidden=(s!==id);window.scrollTo(0,0);}
+function show(id){for(const s of ["setup","lobby","draft","game"])$("#"+s).hidden=(s!==id);window.scrollTo(0,0);}
 
+function freshGame(names,draftN,from){
+  const src=from||{league:S.league==="any"?Object.keys(LG)[rnd(Object.keys(LG).length)]:S.league,pool:S.league==="any"?"all":S.pool,mode:S.mode,hard:S.hard};
+  const n=LG[src.league].slots.length;
+  return {league:src.league,pool:src.pool,mode:src.mode,hard:src.hard,names:names.slice(),turn:from?(draftN%2):0,picks:[Array(n).fill(null),Array(n).fill(null)],used:[[],[]],respins:[1,1],spin:null,sel:null,phase:"draft",recorded:false,draftN:draftN||0,online:!!(from&&from.online)};
+}
 function startGame(){
   readNames();S.hard=$("#hard").checked;saveSettings();
-  const league=S.league==="any"?Object.keys(LG)[rnd(Object.keys(LG).length)]:S.league;
-  const n=LG[league].slots.length;
-  G={league,pool:S.league==="any"?"all":S.pool,mode:S.mode,hard:S.hard,names:S.names.slice(),turn:0,picks:[Array(n).fill(null),Array(n).fill(null)],used:[[],[]],respins:[1,1],spin:null,sel:null,phase:"draft",recorded:false};
+  if(S.play==="online"){if(S.role==="join")joinGame($("#codeIn").value);else hostGame();return;}
+  G=freshGame(S.names,0);
   saveGame();show("draft");renderDraft();
 }
-function saveGame(){if(!G)return;const c=Object.assign({},G);delete c.result;c.sel=null;if(c.phase==="sim"||c.phase==="final")c.phase="ready";store.set("rr_game",c);}
+function strip(g){const c=Object.assign({},g);delete c.result;delete c.series;c.sel=null;if(c.phase==="sim"||c.phase==="final")c.phase="ready";return c;}
+function saveGame(){if(!G)return;if(G.online){pushGame();return;}store.set("rr_game",strip(G));}
+function syncResume(){
+  const b=$("#resumeBtn");const on=store.get("rr_online");const sv=store.get("rr_game");
+  if(on&&on.code){b.textContent="Rejoin game "+on.code;b.hidden=false;b.dataset.kind="online";}
+  else if(sv&&sv.picks&&LG[sv.league]&&DB&&DB[sv.league]){b.textContent="Resume the game in progress";b.hidden=false;b.dataset.kind="local";}
+  else b.hidden=true;
+}
+
+/* ---------- two-device play ---------- */
+const FB_CFG={apiKey:"AIzaSyBjhgbCSE2OjGQGhbmNNB465C2AgC1U6Bc",authDomain:"mathlete-d35cc.firebaseapp.com",projectId:"mathlete-d35cc",storageBucket:"mathlete-d35cc.firebasestorage.app",messagingSenderId:"341597528964",appId:"1:341597528964:web:6ce32a1ead154cbdd3b3d1"};
+let FBAPI=null;
+async function fbApi(){
+  if(window.__RR_NET)return window.__RR_NET;
+  if(FBAPI)return FBAPI;
+  const base="https://www.gstatic.com/firebasejs/12.18.0/";
+  const [a,au,fs]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-auth.js"),import(base+"firebase-firestore.js")]);
+  const app=a.initializeApp(FB_CFG,"roster-roulette");const auth=au.getAuth(app);   // its own app name keeps this sign-in apart from Mathlete's
+  await auth.authStateReady();if(!auth.currentUser)await au.signInAnonymously(auth);
+  const db=fs.getFirestore(app);const ref=c=>fs.doc(db,"rr_games",c);
+  FBAPI={uid:auth.currentUser.uid,
+    get:async c=>{const sn=await fs.getDoc(ref(c));return sn.exists()?sn.data():null;},
+    create:(c,d)=>fs.setDoc(ref(c),Object.assign({t:fs.serverTimestamp()},d)),
+    update:(c,d)=>fs.updateDoc(ref(c),Object.assign({t:fs.serverTimestamp()},d)),
+    watch:(c,cb)=>fs.onSnapshot(ref(c),sn=>{if(sn.metadata.hasPendingWrites)return;cb(sn.exists()?sn.data():null);},e=>cb(undefined,e))};
+  return FBAPI;
+}
+const CODE_ABC="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const newCode=()=>Array.from({length:5},()=>CODE_ABC[rnd(CODE_ABC.length)]).join("");
+const cleanCode=c=>String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+function netErr(e){
+  const c=String((e&&e.code)||"")+" "+String((e&&e.message)||"");
+  if(/permission-denied|insufficient permissions/i.test(c))return "Two-device play is not switched on yet. The Firebase security rules for this game still need to be published.";
+  if(/operation-not-allowed|admin-restricted/i.test(c))return "Two-device play needs anonymous sign-in turned on in Firebase.";
+  if(/import|module|Failed to fetch|Load failed|network|unavailable|offline/i.test(c))return "Could not reach the game server. Two-device play needs the internet and the website version of the game.";
+  return "Could not connect. Check the internet and try again.";
+}
+function setNet(m){$("#netMsg").textContent=m||"";$("#netBar").textContent=m||"";}
+function pushGame(extra){
+  if(!NET)return;NET.seq++;
+  NET.api.update(NET.code,Object.assign({g:JSON.stringify(strip(G)),seq:NET.seq},extra||{})).then(()=>setNet(""),e=>setNet(netErr(e)));
+}
+function showLobby(){$("#lobbyCode").textContent=NET.code;$("#lobbyInfo").textContent=`${LG[G.league].name}${poolLabel(G.pool)?", "+poolLabel(G.pool):""}, ${G.mode==="c"?"today's rosters":allTimeLabel(G.league).toLowerCase()}. You draft first.`;show("lobby");}
+function watchGame(){NET.unsub=NET.api.watch(NET.code,(d,err)=>{if(err){setNet(netErr(err));return;}applyRemote(d);});}
+function applyRemote(d){
+  if(!NET)return;
+  if(d===null||d.ended){leaveGame(false,"The other player left the game.");return;}
+  if(d.seq>NET.seq){
+    NET.seq=d.seq;const g=JSON.parse(d.g);g.online=true;g.sel=null;
+    const watching=G&&(G.phase==="sim"||G.phase==="final")&&!$("#game").hidden;
+    if(!(watching&&g.draftN===G.draftN)){clearTimers();G=g;if(G.phase==="lobby")showLobby();else{show("draft");renderDraft();}}
+  }
+  if(d.res&&d.sid&&d.sid!==NET.sid){NET.sid=d.sid;startReveal(JSON.parse(d.res));}
+}
+async function hostGame(){
+  setNet("Connecting…");
+  try{
+    const api=await fbApi();let code=newCode();
+    for(let i=0;i<4&&(await api.get(code));i++)code=newCode();
+    G=freshGame([S.names[0],"Player 2"],0);G.online=true;G.phase="lobby";
+    NET={api,code,me:0,seq:1,sid:null,unsub:null};
+    await api.create(code,{host:api.uid,guest:null,g:JSON.stringify(strip(G)),seq:1,res:null,sid:null,ended:false});
+    store.set("rr_online",{code});setNet("");showLobby();watchGame();
+  }catch(e){NET=null;G=null;setNet(netErr(e));}
+}
+async function joinGame(raw){
+  const code=cleanCode(raw);if(code.length!==5){setNet("Type the 5-character game code.");return;}
+  setNet("Connecting…");
+  try{
+    const api=await fbApi();const d=await api.get(code);
+    if(!d||d.ended){store.del("rr_online");syncResume();setNet("No open game has that code. Check it and try again.");return;}
+    const g=JSON.parse(d.g);let me,seq=d.seq;
+    if(d.host===api.uid)me=0;else if(d.guest===api.uid)me=1;
+    else if(!d.guest){
+      me=1;let nm=S.names[0];if(nm.toLowerCase()===String(g.names[0]).toLowerCase())nm=nm+" 2";
+      g.names[1]=nm;g.phase="draft";seq=d.seq+1;
+      await api.update(code,{guest:api.uid,g:JSON.stringify(g),seq});
+    }else{setNet("That game already has two players.");return;}
+    NET={api,code,me,seq:0,sid:d.sid||null,unsub:null};store.set("rr_online",{code});setNet("");
+    applyRemote({g:JSON.stringify(g),seq,res:null,sid:null,ended:false});watchGame();
+  }catch(e){setNet(netErr(e));}
+}
+function leaveGame(tell,msg){
+  if(NET){if(tell)NET.api.update(NET.code,{ended:true}).catch(()=>{});if(NET.unsub)NET.unsub();NET=null;}
+  store.del("rr_online");clearTimers();G=null;show("setup");syncSetup();syncResume();setNet(msg||"");
+}
 
 /* ---------- draft ---------- */
 const kOf=p=>p.k||("n:"+p.n);
@@ -384,6 +563,7 @@ function badge(lg,ab){
   return `<span class="badge" style="background:${esc(c)};color:${lum>0.6?"#111":"#fff"};font-size:${ab.length>4?14:ab.length>3?17:22}px">${esc(ab)}</span>`;
 }
 function spin(isRespin){
+  if(!mine())return;
   const t=G.turn;const team=pickTeam(t);
   if(isRespin)G.respins[t]--;
   G.sel=null;
@@ -402,9 +582,9 @@ function spin(isRespin){
 function renderBar(){
   const n=LG[G.league].slots.length;const cnt=t=>G.picks[t].filter(Boolean).length;
   const on=t=>(G.phase==="draft"&&G.turn===t)?" on":"";
-  $("#bar").innerHTML=`<div class="who w1"><span class="${on(0).trim()}">${esc(G.names[0])}</span><small>${cnt(0)} of ${n} drafted</small></div>
+  $("#bar").innerHTML=`<div class="who w1"><span class="${on(0).trim()}">${esc(G.names[0])}</span><small>${cnt(0)} of ${n} drafted${G.online&&NET&&NET.me===0?" · you":""}</small></div>
   <div class="mid">${esc(LG[G.league].short||LG[G.league].name)}${poolLabel(G.pool)?"<br>"+esc(poolLabel(G.pool)):""}<br>${G.mode==="c"?"Today":allTimeLabel(G.league)}</div>
-  <div class="who w2"><span class="${on(1).trim()}">${esc(G.names[1])}</span><small>${cnt(1)} of ${n} drafted</small></div>`;
+  <div class="who w2"><span class="${on(1).trim()}">${esc(G.names[1])}</span><small>${cnt(1)} of ${n} drafted${G.online&&NET&&NET.me===1?" · you":""}</small></div>`;
 }
 function renderRosters(){
   const reveal=!G.hard||G.phase!=="draft";
@@ -422,11 +602,15 @@ function renderRosters(){
 function renderStage(){
   const st=$("#stage");const t=G.turn;const lg=LG[G.league];
   if(G.phase==="ready"){
-    st.innerHTML=`<div class="stage"><h2>Lineups are set</h2><p class="sub">${G.hard?"Ratings are showing now. ":""}Hand the screen to whoever wants to press the button.</p><button class="btn go big" id="playBtn" type="button">${esc(lg.go)}</button></div>`;
+    st.innerHTML=`<div class="stage"><h2>Lineups are set</h2><p class="sub">${G.hard?"Ratings are showing now. ":""}${G.online?"Either of you can press the button.":"Hand the screen to whoever wants to press the button."}</p><button class="btn go big" id="playBtn" type="button">${esc(lg.go)}</button></div>`;
     $("#playBtn").onclick=playGame;return;
   }
   const need=openSlots(t);const uniq=[...new Set(need.map(s=>s.label))];
   const needHtml=`<ul class="need" aria-label="Open spots">${uniq.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`;
+  const me=mine();
+  if(!G.spin&&!me){
+    st.innerHTML=`<div class="stage t${t}"><h2>${esc(G.names[t])}'s turn</h2><p class="sub">Waiting for ${esc(G.names[t])} to spin.</p>${needHtml}</div>`;return;
+  }
   if(!G.spin){
     st.innerHTML=`<div class="stage t${t}"><h2>${esc(G.names[t])}, you're up</h2><p class="sub">Spin for a team, then draft one player into an open spot.</p>${needHtml}<button class="btn go big" id="spinBtn" type="button">Spin</button></div>`;
     $("#spinBtn").onclick=()=>spin(false);return;
@@ -444,25 +628,26 @@ function renderStage(){
   const rows=list.map((x,i)=>{
     const p=x.p;const why=x.gone?"already drafted":(x.ok?"":"no open spot");
     const sub=G.hard?[p.y,why].filter(Boolean).join(" · "):[p.s,p.y,why].filter(Boolean).join(" · ");
-    return `<li><button type="button" class="prow${x.gone?" gone":""}" data-i="${i}" aria-pressed="${G.sel===kOf(p)}" ${x.ok?"":"disabled"}>
+    return `<li><button type="button" class="prow${x.gone?" gone":""}" data-i="${i}" aria-pressed="${G.sel===kOf(p)}" ${x.ok&&me?"":"disabled"}>
       <span class="tag">${esc(posText(p))}</span><span class="pn">${esc(p.n)}${sub?`<span class="ps">${esc(sub)}</span>`:""}</span>${G.hard?"<span></span>":`<span class="rt">${p.r}</span>`}</button></li>`;
   }).join("");
   let confirm="";
-  const selP=G.sel&&list.find(x=>kOf(x.p)===G.sel&&x.ok);
+  const selP=me&&G.sel&&list.find(x=>kOf(x.p)===G.sel&&x.ok);
   if(selP){
     const labels=[...new Set(need.filter(s=>fits(selP.p,s)).map(s=>s.label))];
     confirm=`<div class="confirm"><p>Draft ${esc(selP.p.n)}${labels.length>1?" at":""}</p>${labels.map(l=>`<button type="button" class="btn go small" data-slot="${esc(l)}">${labels.length>1?esc(l):"Draft at "+esc(l)}</button>`).join("")}</div>`;
   }
   const canRe=G.respins[t]>0;
-  st.innerHTML=`<div class="stage t${t}"><div class="reel">${badge(G.league,team)}<div class="tn">${esc(TEAMS[G.league][team][0])}<small>${esc(G.names[t])}, pick one player${G.mode==="a"?(LG[G.league].college?" from the program's best "+allTimeLabel(G.league).toLowerCase():" from the franchise's all-time list"):""}${poolTeams(G.league,G.pool).includes(team)?"":" (nobody left in "+esc(poolLabel(G.pool))+" fits your open spots, so this spin came from the whole league)"}</small></div></div>
+  st.innerHTML=`<div class="stage t${t}"><div class="reel">${badge(G.league,team)}<div class="tn">${esc(TEAMS[G.league][team][0])}<small>${me?esc(G.names[t])+", pick one player":esc(G.names[t])+" is picking a player"}${G.mode==="a"?(LG[G.league].college?" from the program's best "+allTimeLabel(G.league).toLowerCase():" from the franchise's all-time list"):""}${poolTeams(G.league,G.pool).includes(team)?"":" (nobody left in "+esc(poolLabel(G.pool))+" fits your open spots, so this spin came from the whole league)"}</small></div></div>
     ${needHtml}<ul class="plist">${rows}</ul>${confirm}
-    <div class="stagebtns"><button class="btn small" id="respinBtn" type="button" ${canRe?"":"disabled"}>${canRe?"Use my re-spin":"Re-spin used"}</button></div></div>`;
+    <div class="stagebtns"><button class="btn small" id="respinBtn" type="button" ${canRe&&me?"":"disabled"} ${me?"":"hidden"}>${canRe?"Use my re-spin":"Re-spin used"}</button></div></div>`;
   st.querySelector(".plist").onclick=e=>{const b=e.target.closest(".prow");if(!b||b.disabled)return;G.sel=kOf(list[+b.dataset.i].p);renderStage();const c=st.querySelector(".confirm");if(c&&c.scrollIntoView)c.scrollIntoView({block:"nearest"});};
   const cf=st.querySelector(".confirm");
   if(cf)cf.onclick=e=>{const b=e.target.closest("button");if(!b)return;draft(selP.p,b.dataset.slot);};
-  $("#respinBtn").onclick=()=>{if(G.respins[t]>0)spin(true);};
+  $("#respinBtn").onclick=()=>{if(me&&G.respins[t]>0)spin(true);};
 }
 function draft(p,label){
+  if(!mine())return;
   const t=G.turn;const slot=openSlots(t).find(s=>s.label===label&&fits(p,s));if(!slot)return;
   G.picks[t][slot.i]=p;G.spin=null;G.sel=null;
   const full=x=>G.picks[x].every(Boolean);
@@ -663,8 +848,12 @@ function simMLB(T,names){
 
 /* ---------- game screen ---------- */
 function playGame(){
-  clearTimers();
   const T=G.picks;const kind=LG[G.league].sim;const res=(kind==="nba"?simNBA:kind==="nfl"?simNFL:simMLB)(T,G.names,G.league);
+  if(G.online&&NET){NET.sid=Date.now()+"-"+rnd(1e6);pushGame({res:JSON.stringify(res),sid:NET.sid});}
+  startReveal(res);
+}
+function startReveal(res){
+  clearTimers();
   G.result=res;G.phase="sim";G.recorded=false;
   show("game");
   $("#feed").innerHTML="";$("#finalCard").hidden=true;$("#afterBtns").hidden=true;$("#boxes").hidden=true;$("#skipBtn").hidden=false;
@@ -697,13 +886,14 @@ function finish(){
   clearTimers();const res=G.result;if(!res)return;
   if(G.phase!=="final"){
     G.phase="final";
-    if(!G.recorded){G.recorded=true;const all=store.get("rr_record")||{};const key=G.names[0].toLowerCase()+"|"+G.names[1].toLowerCase();const r=all[key]||[0,0];r[res.win]++;all[key]=r;store.set("rr_record",all);G.series=r;}
+    if(!G.recorded){G.recorded=true;recordGame(G.names,res.win,G.league,res.score);G.series=h2h(G.names[0],G.names[1]);}
   }
   paintScore(res.score,"Final",res.line);
   const r=G.series||[0,0];
   $("#finalCard").innerHTML=`<h2 style="color:var(--p${res.win+1})">${esc(G.names[res.win])} wins, ${res.score[res.win]}–${res.score[1-res.win]}</h2>
     <p class="pog">Player of the game: <b>${esc(res.pog)}</b></p>
-    <p class="pog">Series: <b>${esc(G.names[0])} ${r[0]}</b> – <b>${r[1]} ${esc(G.names[1])}</b></p>`;
+    <p class="pog">Head to head on this device: <b>${esc(G.names[0])} ${r[0]}</b> – <b>${r[1]} ${esc(G.names[1])}</b></p>`;
+  $("#leaveBtn").hidden=!G.online;$("#newBtn").textContent=G.online?"New draft, same players":"New draft";
   $("#finalCard").hidden=false;$("#afterBtns").hidden=false;$("#skipBtn").hidden=true;
   $("#boxes").innerHTML=[0,1].map(k=>`<div class="box b${k}"><h3>${esc(G.names[k])}</h3>${res.box[k]}</div>`).join("");
   $("#boxes").hidden=false;
@@ -716,19 +906,33 @@ function skipToEnd(){
 /* ---------- wiring ---------- */
 seg("#segLeague","league");seg("#segMode","mode");
 $("#poolSel").addEventListener("change",()=>{S.pool=$("#poolSel").value;saveSettings();});
-$("#name1").addEventListener("change",()=>{readNames();saveSettings();showRecord();});
-$("#name2").addEventListener("change",()=>{readNames();saveSettings();showRecord();});
+seg("#segPlay","play");seg("#segRole","role");
+for(const i of [1,2]){
+  $("#pick"+i).addEventListener("change",()=>{const sel=$("#pick"+i),inp=$("#name"+i);if(sel.value==="__new"){inp.hidden=false;inp.value="";inp.focus();}else{inp.hidden=true;inp.value=sel.value;}readNames();saveSettings();showRecord();});
+  $("#name"+i).addEventListener("change",()=>{readNames();saveSettings();showRecord();});
+}
+$("#recordsBox").addEventListener("click",e=>{const b=e.target.closest("button[data-del]");if(!b)return;
+  if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Tap again to delete";return;}
+  const P=PROF();delete P[b.dataset.del];for(const k in P)delete P[k].vs[b.dataset.del];store.set("rr_profiles",P);syncSetup();});
+$("#codeIn").addEventListener("input",()=>{$("#codeIn").value=cleanCode($("#codeIn").value).slice(0,5);});
+$("#lobbyCancel").onclick=()=>leaveGame(true);
+$("#leaveBtn").onclick=()=>leaveGame(true);
 $("#hard").addEventListener("change",()=>{S.hard=$("#hard").checked;saveSettings();});
 $("#startBtn").onclick=startGame;
-$("#resumeBtn").onclick=()=>{const sv=store.get("rr_game");if(!sv)return;G=sv;G.sel=null;if(!G.pool)G.pool="all";if(G.spin&&G.spin.rolling)G.spin=null;show("draft");renderDraft();};
-$("#quitBtn").onclick=()=>{clearTimers();store.del("rr_game");G=null;$("#resumeBtn").hidden=true;show("setup");syncSetup();};
+$("#resumeBtn").onclick=()=>{
+  if($("#resumeBtn").dataset.kind==="online"){const on=store.get("rr_online");readNames();if(on&&on.code)joinGame(on.code);return;}
+  const sv=store.get("rr_game");if(!sv)return;G=sv;G.sel=null;G.online=false;if(!G.pool)G.pool="all";if(G.spin&&G.spin.rolling)G.spin=null;show("draft");renderDraft();};
+$("#quitBtn").onclick=()=>{if(G&&G.online){leaveGame(true);return;}clearTimers();store.del("rr_game");G=null;show("setup");syncSetup();syncResume();};
 $("#skipBtn").onclick=skipToEnd;
 $("#againBtn").onclick=()=>{playGame();window.scrollTo(0,0);};
-$("#newBtn").onclick=()=>{clearTimers();store.del("rr_game");G=null;$("#resumeBtn").hidden=true;show("setup");syncSetup();};
+$("#newBtn").onclick=()=>{
+  clearTimers();
+  if(G&&G.online&&NET){G=freshGame(G.names,(G.draftN||0)+1,G);pushGame({res:null,sid:null});show("draft");renderDraft();return;}
+  store.del("rr_game");G=null;show("setup");syncSetup();syncResume();};
 (function init(){
   const sv=store.get("rr_settings");
-  if(sv&&Array.isArray(sv.names)){S.names=[String(sv.names[0]||"Player 1").slice(0,14),String(sv.names[1]||"Player 2").slice(0,14)];if(sv.league==="any"||LG[sv.league])S.league=sv.league;if(typeof sv.pool==="string")S.pool=sv.pool;if(sv.mode==="a"||sv.mode==="c")S.mode=sv.mode;S.hard=!!sv.hard;}
-  syncSetup();loadData();
+  if(sv&&Array.isArray(sv.names)){S.names=[String(sv.names[0]||"Player 1").slice(0,14),String(sv.names[1]||"Player 2").slice(0,14)];if(sv.league==="any"||LG[sv.league])S.league=sv.league;if(typeof sv.pool==="string")S.pool=sv.pool;if(sv.play==="online"||sv.play==="local")S.play=sv.play;if(sv.role==="join"||sv.role==="host")S.role=sv.role;if(sv.mode==="a"||sv.mode==="c")S.mode=sv.mode;S.hard=!!sv.hard;}
+  migrateRecords();syncSetup();loadData();
 })();
 </script>
 </body>
